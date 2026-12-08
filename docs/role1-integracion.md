@@ -20,6 +20,17 @@ Base de implementación: `codex/backend-en-pausa`, commit `e1100a382e70f71031dd8
 - Si no hay fechas contractuales, el tablero devuelve tiempo transcurrido y atraso en `null`. No suma metros con unidades; usa el promedio de los porcentajes individuales sin ponderaciones porque no hay pesos contractuales en la rama base.
 - Este trabajo no conecta las pantallas React nuevas del rol 2 ni sustituye la prueba integral y el despliegue del rol 6.
 
+## Probar la API con Postman
+
+Importa la [colección LOARD · API del rol 1](postman/LOARD-Rol-1.postman_collection.json). Usa Railway por defecto y permite apuntar `base_url` a `http://localhost:8080` si ejecutas Docker con los datos ficticios cargados. Los ejemplos usan las rutas desplegadas en inglés.
+
+1. En **Variables** de la colección, completa `demo_password` como valor local con la contraseña que comparte el responsable de la demo. Conserva vacíos los valores compartidos de la contraseña y de los tokens.
+2. Ejecuta **01 · Acceso y proyecto** primero. Obtiene los tokens de los cinco perfiles y busca los identificadores del proyecto y sus catálogos. Si vas a ejecutar cada carpeta por separado con Runner, marca **Keep variable values** para reutilizar los valores entre carpetas. Si recibes `401` después de un rato, ejecuta esta carpeta otra vez.
+3. Usa **02 · Consultas y descargas** para recorrer los cortes, SST, el dossier, NDT y el tablero. Para conservar el ZIP, envía la solicitud del ZIP individualmente y guarda la respuesta.
+4. En **03 · Cortes, adjuntos y permisos**, selecciona el [PDF ficticio de ejemplo](../Hito%202/Modulo-I-Prototipo/prototipo/public/ejemplos/acta-avance-periodo.pdf) en **Body → form-data → file** de la solicitud **Subir un soporte PDF al corte**. Ejecuta los pasos en orden. Cada ejecución crea un corte ficticio, lo devuelve, lo corrige y lo visa. Los casos `400` por trabajador vencido y `403` por rol sin permiso son resultados esperados.
+
+La colección valida las respuestas con pruebas automáticas de estado, permisos y formato. El recorrido de escritura requiere un trabajador de demostración con SST vigente. Si la vigencia de `DEMO-001` expira, usa una instalación con datos de prueba vigentes para repetirlo.
+
 ## Archivos para el informe
 
 - [Capítulo 2: guía Docker y adaptación para Railway](role1-docker.md)
