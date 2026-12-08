@@ -60,11 +60,8 @@ class DossierTests(APITestCase):
         self.client.force_authenticate(self.resident)
         self.assertEqual(self.client.get(self.base + f"files/sig/{a.data['id']}/").status_code, 404)
         download = self.client.get(self.base + f"files/sig/{b.data['id']}/")
-        try:
-            self.assertEqual(download.status_code, 200)
-            self.assertTrue(b"".join(download.streaming_content).startswith(b"%PDF"))
-        finally:
-            download.close()
+        self.assertEqual(download.status_code, 200)
+        self.assertTrue(b"".join(download.streaming_content).startswith(b"%PDF"))
         self.assertEqual(self.client.get(f"/api/projects/{self.other.pk}/dossier/documents/").status_code, 404)
         rejected = self.client.post(self.base + "documents/", {**doc, "version": "3", "file": pdf()}, format="multipart")
         self.assertEqual(rejected.status_code, 403)
@@ -96,6 +93,7 @@ class DossierTests(APITestCase):
         self.assertEqual(self.client.post(url + "review/", {"status": "validated"}).status_code, 200)
         final = self.client.get(self.base + "export/")
         self.assertIn("DOSSIER_VALIDADO", final["Content-Disposition"])
+        self.assertTrue(b"".join(final.streaming_content).startswith(b"PK"))
         self.assertEqual(self.client.get(self.base + "progress/").data["percent"], 100)
         self.assertTrue(AuditEvent.objects.filter(project=self.project, action="dossier.item_review").exists())
 
@@ -159,7 +157,7 @@ class DossierTests(APITestCase):
         self.assertEqual(exported.status_code, 200, exported.data)
         result = self.client.get(exported.data["url_descarga"])
         self.assertEqual(result["Content-Type"], "application/zip")
-        result.close()
+        self.assertTrue(b"".join(result.streaming_content).startswith(b"PK"))
         self.client.force_authenticate(user=None)
         self.assertEqual(self.client.get(exported.data["url_descarga"]).status_code, 401)
 
