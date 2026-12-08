@@ -1,0 +1,58 @@
+name: loard
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: loard
+      POSTGRES_USER: loard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U loard -d loard"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  api:
+    build:
+      context: .
+      dockerfile: deployment/docker/api.Dockerfile
+    environment:
+      DATABASE_URL: postgresql://loard:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}@db:5432/loard
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Defina DJANGO_SECRET_KEY en .env}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+      DJANGO_MEDIA_ROOT: /app/media
+    volumes:
+      - media:/app/media
+      - static:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    command: ["/bin/sh", "-ec", "python manage.py migrate --noinput; python manage.py collectstatic --noinput; exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -"]
+  web:
+    build:
+      context: .
+      dockerfile: deployment/docker/web.Dockerfile
+    ports:
+      - "127.0.0.1:${LOARD_PORT:-8080}:8080"
+    volumes:
+      - static:/django-static:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -T 3 -O /dev/null http://127.0.0.1:8080/ && wget -q -T 3 -O /dev/null http://127.0.0.1:8080/healthz/"]
+      interval: 5s
+      timeout: 7s
+      retries: 6
+volumes:
+  database:
+  media:
+  static:

@@ -15,6 +15,14 @@ Repositorio del proyecto: historias de usuario (Hito 1), prototipo de alta fidel
 
 Los datos son de ejemplo, el reloj está fijo en el 17/11/2026 y todo se guarda en el navegador: no hay un servidor activo. La página [/muestra](https://thankstochatgpt.github.io/LOARD/muestra) reúne los componentes del sistema de diseño.
 
+## Entrega funcional del rol 1
+
+La aplicación Django y React se ejecuta con PostgreSQL y conserva los registros entre sesiones. React permite entrar con una cuenta de prueba, consultar cortes, registrar y editar cortes según el perfil y revisar el historial. La API incluye soportes, visado, devolución, SST, dossier, bitácora y tablero.
+
+- [Guía para ejecutar con Docker y desplegar en Railway](docs/role1-docker.md)
+- [Alcance del backend y contrato de integración](docs/role1-integracion.md)
+- [Párrafo del ensayo y diagramas del rol 1](docs/role1-ensayo.md)
+
 ## Mapa del repositorio
 
 | Carpeta | Contenido |

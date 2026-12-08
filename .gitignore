@@ -14,8 +14,7 @@ playwright-report/
 .local/
 ~$*.docx
 backend/media/
-/backend/
-/frontend/
+backend/frontend-dist/
 
 # Archivos de compilacion de LaTeX
 *.aux
