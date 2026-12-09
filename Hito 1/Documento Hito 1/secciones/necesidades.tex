@@ -1,0 +1,25 @@
+% Rol 3. Necesidades que atiende el MVP (reemplaza el catálogo de 20 necesidades).
+
+\paragraph{Necesidades que atiende el sistema.}
+En la primera versión de este documento listamos 20 necesidades de Loard. Eran demasiadas para un semestre. Dejamos solo las que tocan los dos problemas que más le cuestan a la empresa: el dossier de calidad que se entrega tarde y el personal que llega a obra con cursos o aptitud médica vencidos. La Tabla~\ref{tab:nec-catalogo} muestra las nueve que quedaron y la historia de usuario que responde a cada una. Conservamos los códigos originales para no romper la trazabilidad con los requerimientos.
+
+{\small
+\begin{longtable}{@{}L{1.6cm}L{6.4cm}L{4.9cm}L{2.2cm}@{}}
+\caption{Necesidades que atiende el MVP.}\label{tab:nec-catalogo}\\
+\toprule\rowcolor{docHead}\textbf{Código} & \textbf{La empresa necesita} & \textbf{Por qué} & \textbf{Historia}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Código} & \textbf{La empresa necesita} & \textbf{Por qué} & \textbf{Historia}\\\midrule\endhead
+\midrule\multicolumn{4}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+\nec{01} & Registrar el corte semanal o mensual de cada obra desde el computador. & El avance llega por WhatsApp y llamadas. & HU-M02 a HU-M04\\
+\nec{05} & Armar el dossier de calidad en sus seis carpetas y entregarlo en 10 días o menos. & Los ensayos se transcriben a mano y el dossier se arma al final. & HU-M05 a HU-M08\\
+\nec{09} & Ver el avance físico contra el tiempo y el estado del dossier. & Dirección arma ese resumen a mano. & HU-M12\\
+\nec{12} & Tener una sola versión vigente de cada documento del SIG. & En Dropbox conviven copias como ``v1'' y ``final''. & HU-M05\\
+\nec{14} & Encontrar un soporte sin abrir carpeta por carpeta. & Dropbox guarda 23.000 archivos. & HU-M06\\
+\nec{15} & Que cada rol vea solo lo suyo y que nadie vea diagnósticos médicos. & La aptitud médica es un dato sensible~\cite{ley1581}. & HU-M01, HU-M09\\
+\nec{17} & Saber quién cambió qué y cuándo, sin que se pueda borrar. & Chevron audita los soportes. & HU-M11\\
+\nec{18} & Avisar a 30 y 15 días de un vencimiento y bloquear la asignación de quien esté vencido. & La habilitación se revisa a mano en Excel. & HU-M09, HU-M10\\
+\nec{19} & Registrar cursos e inducciones con su soporte y vigencia. & Las planillas están en papel y dispersas. & HU-M09\\
+\end{longtable}
+}
+
+Las otras once necesidades pasan a versiones posteriores. Son las de inventario, compras, cotizaciones, costos de mano de obra, análisis por cliente, lecciones aprendidas, reserva de documentos, firma digital y captura sin señal en el celular. El documento \emph{Requerimientos del MVP} las clasifica con MoSCoW.

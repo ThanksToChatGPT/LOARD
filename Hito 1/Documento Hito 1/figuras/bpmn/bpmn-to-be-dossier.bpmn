@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Defs_ToBeDossier" targetNamespace="http://loard.co/bpmn" exporter="Loard (rol 3)" exporterVersion="1.0">
+  <bpmn:message id="Message_1" name="Acta de facturación aceptada" />
+  <bpmn:collaboration id="Collab_ToBeDossier">
+    <bpmn:participant id="Part_ToBeDossier" name="Loard Construcciones" processRef="Process_ToBeDossier" />
+    <bpmn:participant id="Part_Chevron" name="Chevron (cliente)" />
+    <bpmn:messageFlow id="Msg_1" name="Acta" sourceRef="Part_Chevron" targetRef="K_Acta" />
+    <bpmn:messageFlow id="Msg_2" name="Dossier" sourceRef="K_Entregar" targetRef="Part_Chevron" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ToBeDossier" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_ToBeDossier">
+      <bpmn:lane id="Lane_Calidad" name="Calidad (SIG)">
+        <bpmn:flowNodeRef>K_Acta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>K_Fecha</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>K_Validar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>K_Entregar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>K_Fin</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistema" name="Sistema Loard">
+        <bpmn:flowNodeRef>K_Plazo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>K_Avance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>K_Completo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>K_Zip</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Residente" name="Residente o supervisor">
+        <bpmn:flowNodeRef>K_Cargar</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="K_Acta" name="Acta de facturación aceptada">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_K_Acta" messageRef="Message_1" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="K_Fecha" name="Registrar la fecha de aceptación">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="K_Plazo" name="Calcular la fecha límite (10 días)">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="K_Cargar" name="Cargar soportes por carpeta">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="K_Validar" name="Registrar NDT y validar soportes">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:property id="Prop_D_InformeB" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DIA_D_InformeB"><bpmn:sourceRef>D_InformeB</bpmn:sourceRef><bpmn:targetRef>Prop_D_InformeB</bpmn:targetRef></bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="K_Avance" name="Calcular avance y días restantes">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="K_Completo" name="¿Todo validado?">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="K_Zip" name="Exportar ZIP de seis carpetas">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="K_Entregar" name="Entregar el dossier a Chevron">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="K_Fin" name="Dossier entregado">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="K_Acta" targetRef="K_Fecha" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="K_Fecha" targetRef="K_Plazo" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="K_Plazo" targetRef="K_Cargar" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="K_Cargar" targetRef="K_Validar" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="K_Validar" targetRef="K_Avance" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="K_Avance" targetRef="K_Completo" />
+    <bpmn:sequenceFlow id="Flow_7" name="No" sourceRef="K_Completo" targetRef="K_Cargar" />
+    <bpmn:sequenceFlow id="Flow_8" name="Sí" sourceRef="K_Completo" targetRef="K_Zip" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="K_Zip" targetRef="K_Entregar" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="K_Entregar" targetRef="K_Fin" />
+    <bpmn:dataObjectReference id="D_InformeB" name="Informe del laboratorio (PDF)" dataObjectRef="DO_D_InformeB" />
+    <bpmn:dataObject id="DO_D_InformeB" />
+    <bpmn:textAnnotation id="N_Alerta"><bpmn:text>Alerta cuando faltan 5 días o menos.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_N_Alerta" sourceRef="K_Avance" targetRef="N_Alerta" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_ToBeDossier">
+    <bpmndi:BPMNPlane id="Plane_ToBeDossier" bpmnElement="Collab_ToBeDossier">
+      <bpmndi:BPMNShape id="Part_ToBeDossier_di" bpmnElement="Part_ToBeDossier" isHorizontal="true"><dc:Bounds x="0" y="80" width="1195" height="475" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Calidad_di" bpmnElement="Lane_Calidad" isHorizontal="true"><dc:Bounds x="30" y="80" width="1165" height="200" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_di" bpmnElement="Lane_Sistema" isHorizontal="true"><dc:Bounds x="30" y="280" width="1165" height="135" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Residente_di" bpmnElement="Lane_Residente" isHorizontal="true"><dc:Bounds x="30" y="415" width="1165" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Part_Chevron_di" bpmnElement="Part_Chevron" isHorizontal="true" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="0" y="0" width="1195" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Acta_di" bpmnElement="K_Acta" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="92" y="192" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="58" y="232" width="104" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Fecha_di" bpmnElement="K_Fecha" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="177" y="168" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Plazo_di" bpmnElement="K_Plazo" bioc:stroke="#183653" bioc:fill="#DCE6EF" color:background-color="#DCE6EF" color:border-color="#183653"><dc:Bounds x="177" y="306" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Cargar_di" bpmnElement="K_Cargar" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="326" y="431" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Validar_di" bpmnElement="K_Validar" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="474" y="168" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Avance_di" bpmnElement="K_Avance" bioc:stroke="#183653" bioc:fill="#DCE6EF" color:background-color="#DCE6EF" color:border-color="#183653"><dc:Bounds x="623" y="306" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Completo_di" bpmnElement="K_Completo" isMarkerVisible="true" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="803" y="323" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="780" y="285" width="96" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Zip_di" bpmnElement="K_Zip" bioc:stroke="#183653" bioc:fill="#DCE6EF" color:background-color="#DCE6EF" color:border-color="#183653"><dc:Bounds x="903" y="306" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Entregar_di" bpmnElement="K_Entregar" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="903" y="168" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Fin_di" bpmnElement="K_Fin" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="1082" y="192" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1048" y="232" width="104" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D_InformeB_di" bpmnElement="D_InformeB" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="521" y="97" width="36" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="419" y="107" width="96" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_Alerta_di" bpmnElement="N_Alerta" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="703" y="199" width="170" height="42" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="128" y="210" /><di:waypoint x="177" y="210" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="242" y="252" /><di:waypoint x="242" y="306" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="307" y="348" /><di:waypoint x="391" y="348" /><di:waypoint x="391" y="431" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="456" y="473" /><di:waypoint x="539" y="473" /><di:waypoint x="539" y="252" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="604" y="210" /><di:waypoint x="668" y="210" /><di:waypoint x="668" y="306" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="753" y="348" /><di:waypoint x="803" y="348" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7" bioc:stroke="#9F2A16" color:border-color="#9F2A16"><di:waypoint x="828" y="373" /><di:waypoint x="828" y="537" /><di:waypoint x="391" y="537" /><di:waypoint x="391" y="515" /><bpmndi:BPMNLabel><dc:Bounds x="830" y="471" width="24" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="853" y="348" /><di:waypoint x="903" y="348" /><bpmndi:BPMNLabel><dc:Bounds x="866" y="323" width="24" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="968" y="306" /><di:waypoint x="968" y="252" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1033" y="210" /><di:waypoint x="1082" y="210" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_1_di" bpmnElement="Msg_1"><di:waypoint x="110" y="50" /><di:waypoint x="110" y="192" /><bpmndi:BPMNLabel><dc:Bounds x="116" y="107" width="40" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_2_di" bpmnElement="Msg_2"><di:waypoint x="968" y="168" /><di:waypoint x="968" y="50" /><bpmndi:BPMNLabel><dc:Bounds x="974" y="95" width="56" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_D_InformeB_di" bpmnElement="DIA_D_InformeB"><di:waypoint x="539" y="147" /><di:waypoint x="539" y="168" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_N_Alerta_di" bpmnElement="Assoc_N_Alerta"><di:waypoint x="728" y="306" /><di:waypoint x="728" y="241" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,118 @@
+% Rol 3. Procesos As-Is y To-Be: corte de obra, habilitación de SST y dossier de calidad.
+% Los diagramas salen de los archivos .bpmn de figuras/bpmn (se abren en Camunda Modeler o bpmn.io).
+
+\section{Ingeniería de procesos (BPMN 2.0)}
+\label{sec:bpmn}
+
+Modelamos los dos procesos que mueven las metas del proyecto: el corte de obra con la habilitación de SST y el dossier de calidad. Los diagramas siguen la notación BPMN 2.0~\cite{omg-bpmn}. Cada uno tiene su archivo \texttt{.bpmn} en la carpeta \texttt{figuras/bpmn} y se puede abrir en Camunda Modeler o en bpmn.io.
+
+\subsection{Proceso actual (As-Is)}
+\label{sec:asis-loard}
+
+El modelo sale de la información que Loard entregó en el Hito 1. No tiene tiempos medidos. El color marca qué tan crítico es cada paso: rojo para alto y ámbar para medio. Los pasos en blanco no tienen un problema conocido. La Tabla~\ref{tab:cuellos-loard} explica cada código CB.
+
+\paragraph{Corte de obra.}
+El residente asigna la cuadrilla y SST revisa en Excel si los cursos y la aptitud médica están vigentes. Si alguien está vencido, el residente lo cambia. Luego anota el avance en papel y manda el corte por WhatsApp. El director lo revisa en el chat y lo devuelve hasta que queda bien. La aprobación queda en un mensaje (Figura~\ref{fig:asis-corte}).
+
+\paragraph{Dossier de calidad.}
+Arranca cuando Chevron acepta el acta de facturación. Desde ese día corren diez días calendario. Calidad busca los soportes en Dropbox y en el correo, copia a mano los resultados de los informes del laboratorio y arma las carpetas al final. Si falta algo vuelve a buscar (Figura~\ref{fig:asis-dossier}).
+
+\begin{figure}[p]
+\centering
+\rotatebox{90}{%
+\begin{minipage}{21.5cm}
+\centering
+\includegraphics[width=\linewidth]{figuras/bpmn-as-is-corte.pdf}
+\caption{As-Is del corte de obra y la revisión de SST. Rojo: cuello de botella alto. Ámbar: medio.}
+\label{fig:asis-corte}
+\vspace{4mm}
+\includegraphics[width=\linewidth]{figuras/bpmn-as-is-dossier.pdf}
+\caption{As-Is del dossier de calidad. El acta llega de Chevron y el dossier vuelve a Chevron.}
+\label{fig:asis-dossier}
+\end{minipage}}
+\end{figure}
+
+\subsubsection{Cuellos de botella}
+{\small
+\begin{longtable}{@{}L{1.4cm}L{4.2cm}L{8.5cm}L{1.2cm}@{}}
+\caption{Cuellos de botella del proceso actual.}\label{tab:cuellos-loard}\\
+\toprule\rowcolor{docHead}\textbf{Código} & \textbf{Paso} & \textbf{Qué pasa} & \textbf{Nivel}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Código} & \textbf{Paso} & \textbf{Qué pasa} & \textbf{Nivel}\\\midrule\endhead
+\midrule\multicolumn{4}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+CB-01 & Revisar vigencias en Excel & La hoja depende de que alguien la actualice. Un trabajador con un curso vencido puede llegar al frente y quedar bloqueado en la entrada de la obra. & Alto\\\addlinespace[3pt]
+CB-02 & Anotar en papel y enviar por WhatsApp & El corte queda repartido entre fotos, notas y mensajes. No hay una versión oficial. & Medio\\\addlinespace[3pt]
+CB-03 & Revisar el corte en el chat & Las correcciones se pierden entre mensajes y la aprobación no deja registro. & Medio\\\addlinespace[3pt]
+CB-04 & Buscar soportes en Dropbox y correo & Hay 23.000 archivos con copias y carpetas personales. Encontrar la versión vigente de cada soporte toma tiempo. & Alto\\\addlinespace[3pt]
+CB-05 & Transcribir los informes NDT & Calidad copia a mano el resultado de cada junta. Cada copia puede meter un error. & Alto\\\addlinespace[3pt]
+CB-06 & Armar el dossier a mano & Las seis carpetas se arman al final y el plazo de diez días se va en buscar soportes. & Alto\\
+\end{longtable}
+}
+
+\paragraph{Qué cambió frente al Hito 1.}
+Salen los carriles de la cuadrilla y de administración. Los operarios no usan el sistema y la conciliación de costos quedó fuera del MVP. Entra el carril de SST, que antes no aparecía. La firma de actas en papel también sale del modelo.
+
+\paragraph{Línea base.}
+No medimos tiempos del proceso actual. Las referencias que sí tenemos vienen del negocio. El contrato con Chevron da diez días para entregar el dossier. La revisión de SST depende de una hoja que se actualiza a mano.
+
+\subsection{Proceso con el sistema (To-Be)}
+\label{sec:tobe-loard}
+
+El To-Be tiene tres diagramas: el corte, la habilitación de SST y el dossier. El sistema tiene su propio carril y solo hace lo que la versión final ya hace. Las tareas de usuario llevan el ícono de una persona y las automáticas un engranaje. Las flechas rojas marcan errores y devoluciones.
+
+\paragraph{Corte de obra.}
+El residente registra las actividades, el personal y los soportes. Antes de guardar, el sistema revisa dos cosas. No deja asignar a un trabajador con un curso o la aptitud médica vencidos. Tampoco acepta archivos que no sean PDF, JPG o PNG o que pesen más de 15~MB. En los dos casos el residente corrige el formulario. Cada envío queda como una versión en la bitácora. El director visa el corte o lo devuelve con una observación. La corrección queda como una versión nueva del mismo corte (Figura~\ref{fig:tobe-corte}).
+
+\paragraph{Habilitación de SST.}
+SST consulta el semáforo con los casos críticos primero. El sistema calcula los días que le quedan a cada curso y a la aptitud médica. Avisa cuando faltan 30 y 15 días y marca lo vencido. SST gestiona la renovación y registra el nuevo soporte. De la aptitud médica solo se guarda el concepto, apto o no apto, con sus fechas. Ningún diagnóstico entra al sistema (Figura~\ref{fig:tobe-sst}).
+
+\paragraph{Dossier de calidad.}
+Calidad registra la fecha en que Chevron aceptó el acta. Con esa fecha el sistema calcula el límite de diez días y avisa cuando quedan cinco o menos. El residente carga los soportes en la carpeta que corresponde, en PDF de hasta 15~MB. Calidad registra los ensayos NDT de cada junta con el informe del laboratorio y valida los soportes. El sistema muestra el avance por carpeta y solo habilita el ZIP final cuando todo está validado. Si falta algo, el residente completa lo pendiente (Figura~\ref{fig:tobe-dossier}).
+
+\begin{figure}[p]
+\centering
+\rotatebox{90}{%
+\begin{minipage}{21.5cm}
+\centering
+\includegraphics[width=\linewidth]{figuras/bpmn-to-be-corte.pdf}
+\caption{To-Be del corte de obra. Los errores de validación devuelven el formulario al residente.}
+\label{fig:tobe-corte}
+\vspace{4mm}
+\includegraphics[width=0.8287\linewidth]{figuras/bpmn-to-be-sst.pdf}
+\caption{To-Be de la habilitación de SST.}
+\label{fig:tobe-sst}
+\end{minipage}}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\rotatebox{90}{%
+\begin{minipage}{21.5cm}
+\centering
+\includegraphics[width=\linewidth]{figuras/bpmn-to-be-dossier.pdf}
+\caption{To-Be del dossier de calidad. El ZIP final solo sale con todo validado.}
+\label{fig:tobe-dossier}
+\end{minipage}}
+\end{figure}
+
+\subsubsection{Matriz As-Is frente a To-Be}
+La Tabla~\ref{tab:asis_tobe} junta lo que cambia en cada parte del proceso. La última columna dice qué meta mueve y con qué prueba lo vimos. Donde no hubo prueba con usuarios lo decimos.
+
+{\small
+\begin{longtable}{@{}L{2.2cm}L{3.9cm}L{4.9cm}L{4.3cm}@{}}
+\caption{Qué cambia en el proceso con el sistema.}\label{tab:asis_tobe}\\
+\toprule\rowcolor{docHead}\textbf{Parte} & \textbf{Antes} & \textbf{Con el sistema} & \textbf{Meta y prueba}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Parte} & \textbf{Antes} & \textbf{Con el sistema} & \textbf{Meta y prueba}\\\midrule\endhead
+\midrule\multicolumn{4}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+Corte de obra & Papel, fotos y WhatsApp. La aprobación queda en un mensaje (CB-02 y CB-03). & Formulario con soportes. Cada envío es una versión y el visado queda en la bitácora (HU-M02, HU-M03 y HU-M04). & Cortes visados dentro del sistema. Probado en RITE T1 y T2. La carga de soportes se agregó después de esa prueba.\\\addlinespace[3pt]
+Habilitación de SST & Hoja de Excel revisada a mano (CB-01). & Semáforo con avisos a 30 y 15 días. El corte bloquea a quien tiene algo vencido (HU-M09 y HU-M10). & Cero trabajadores asignados con algo vencido. El bloqueo se probó en RITE T1. El semáforo falta probarlo con SST.\\\addlinespace[3pt]
+Soportes y documentos & 23.000 archivos en Dropbox con copias (CB-04). & Documentos vigentes con historial, checklist y búsqueda (HU-M05 y HU-M06). & Una sola versión vigente de cada soporte. Probado en RITE T3.\\\addlinespace[3pt]
+Ensayos NDT & Resultados copiados a mano (CB-05). & Registro por junta con el PDF del laboratorio (HU-M07). & Sin transcripción. Probado en los recorridos S1 y S2.\\\addlinespace[3pt]
+Dossier & Armado al final del plazo (CB-06). & Avance por carpeta, alerta a cinco días y ZIP final (HU-M08). & Dossier en diez días o menos. Probado en los recorridos S1 y S2.\\\addlinespace[3pt]
+Seguimiento & No queda registro de quién cambió qué. & Bitácora y tablero para dirección y gerencia (HU-M11 y HU-M12). & Cada cambio con autor y fecha. El tablero se probó en RITE T4. La bitácora no se probó con usuarios.\\
+\end{longtable}
+}
+
+\paragraph{Lo que el sistema no reemplaza.}
+El sistema no reemplaza el control en la entrada de la obra, el criterio del médico ni la aceptación de Chevron. Ayuda a que los soportes lleguen completos y a tiempo.

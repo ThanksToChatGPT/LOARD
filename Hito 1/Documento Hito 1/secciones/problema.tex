@@ -1,0 +1,51 @@
+% Rol 3. Definición del problema con el alcance real.
+
+\subsection{Definición del problema}
+\label{sec:problema}
+
+\paragraph{Problema.}
+Loard entrega tarde el dossier de calidad y no sabe a tiempo quién está habilitado para entrar a obra. Los cortes, los soportes de calidad y los certificados de SST viajan por WhatsApp y correo y terminan en Dropbox, entre 23.000 archivos. Armar el dossier obliga a buscar a mano la versión correcta de cada soporte. La habilitación del personal depende de una hoja de Excel que se revisa a mano.
+
+\paragraph{Objetivos.}
+Medimos el sistema con dos metas, las mismas del cuadro de mando de la sección~\ref{sec:bsc}:
+\begin{enumerate}
+  \item Entregar el dossier de calidad en 10 días calendario o menos desde la aceptación del acta de facturación.
+  \item Cero trabajadores asignados a un corte con cursos o aptitud médica vencidos.
+\end{enumerate}
+
+\paragraph{Alcance.}
+La Tabla~\ref{tab:alcance} separa lo que construimos en esta versión de lo que queda para después.
+
+{\small
+\begin{longtable}{@{}L{7.55cm}L{7.55cm}@{}}
+\caption{Alcance del MVP.}\label{tab:alcance}\\
+\toprule\rowcolor{docHead}\textbf{Dentro del MVP} & \textbf{Fuera del MVP}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Dentro del MVP} & \textbf{Fuera del MVP}\\\midrule\endhead
+\bottomrule\endlastfoot
+Corte de obra con soportes, visado y devolución. & Inventario, consumibles y herramientas.\\
+Checklist del dossier en seis carpetas, con ensayos NDT por junta y exportación. & Compras y caja menor.\\
+Documentos vigentes del SIG con búsqueda. & Cotizaciones y análisis de precios unitarios.\\
+Cursos y aptitud médica con semáforo y bloqueo de asignación. & Costos de mano de obra.\\
+Bitácora de cambios que no se puede borrar. & Firma digital de actas.\\
+Tablero de avance físico, tiempo y dossier. & Captura sin señal desde el celular.\\
+ & Contabilidad, nómina y facturación.\\
+\end{longtable}
+}
+
+\paragraph{Reglas del negocio.}
+El sistema respeta las reglas que Loard ya tiene. La Tabla~\ref{tab:reglas-comunes} reúne las que afectan el MVP.
+
+{\small
+\begin{longtable}{@{}L{2.6cm}L{12.5cm}@{}}
+\caption{Reglas del negocio que respeta el sistema.}\label{tab:reglas-comunes}\\
+\toprule\rowcolor{docHead}\textbf{Tema} & \textbf{Regla}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Tema} & \textbf{Regla}\\\midrule\endhead
+\midrule\multicolumn{2}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+Cortes & Semanal en proyectos y mensual en contratos marco. Lo registra el residente o supervisor en el computador. Los operarios no usan el sistema.\\
+Visado & El director de proyectos visa el corte o lo devuelve con una observación. Una devolución no impide registrar cortes nuevos.\\
+Dossier & Seis carpetas: documentación contractual, actas de corte, planos, certificados de materiales y ensayos NDT, informes técnicos y memorias de cálculo. Se entrega en 10 días desde el acta de facturación y el pago llega a 30 días.\\
+SST & Alertas a 30 y 15 días del vencimiento. Sin excepciones ni dispensas. El sistema guarda ``Apto'' o ``No apto'', nunca diagnósticos~\cite{res1843}. Los registros se conservan 20 años~\cite{decreto1072}.\\
+Documentos & Se migran de Dropbox los últimos tres años más los procedimientos de soldadura, que no vencen. Nada se borra: una versión nueva reemplaza a la anterior y la anterior queda en el historial.\\
+\end{longtable}
+}

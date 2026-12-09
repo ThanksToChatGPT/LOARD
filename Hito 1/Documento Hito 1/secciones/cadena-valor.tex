@@ -1,0 +1,61 @@
+% Rol 3. Cadena de valor ajustada al alcance real (dossier de calidad y SST).
+
+\subsection{Cadena de valor y alcance del sistema}
+\label{sec:cadena-loard}
+
+La cadena de valor de Porter~\cite{hbs-cadena-valor} ordena lo que hace Loard para entregar su servicio: montaje y mantenimiento en plantas de hidrocarburos, con soldadura certificada y personal habilitado. La usamos para ubicar dónde duele y decidir qué entra al sistema. La Figura~\ref{fig:cadena-loard} resalta las actividades que cubre el MVP. Las demás siguen siendo parte del negocio, pero quedan fuera de esta versión.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    font=\footnotesize,
+    apoyo/.style={draw=docInk, fill=docInk, text=white, rounded corners=2pt,
+        minimum height=0.95cm, text width=15.4cm, inner sep=4pt, align=left},
+    apoyofuera/.style={draw=docLine, dashed, fill=white, text=docLine, rounded corners=2pt,
+        minimum height=0.95cm, text width=15.4cm, inner sep=4pt, align=left},
+    primaria/.style={draw=docInk, fill=docInk, text=white, rounded corners=2pt,
+        minimum height=2.5cm, text width=2.72cm, inner sep=4pt, align=center},
+    primariafuera/.style={draw=docLine, dashed, fill=white, text=docLine, rounded corners=2pt,
+        minimum height=2.5cm, text width=2.72cm, inner sep=4pt, align=center},
+    node distance=0.12cm
+]
+\node[apoyo] (a1) {\textbf{Infraestructura.} Dirección de proyectos y SIG: visado de cortes, documentos vigentes y tablero (\nec{09}, 12, 17).};
+\node[apoyo, below=of a1] (a2) {\textbf{Recursos humanos y SST.} 50 empleados, unos 40 en obra: cursos, aptitud médica y bloqueo (\nec{15}, 18, 19).};
+\node[apoyo, below=of a2] (a3) {\textbf{Desarrollo tecnológico.} Dropbox con 23.000 archivos: búsqueda y versiones (\nec{12}, 14).};
+\node[apoyofuera, below=of a3] (a4) {\textbf{Abastecimiento.} Compras, caja menor y despacho desde Bogotá.};
+
+\node[primariafuera, below=0.3cm of a4.south west, anchor=north west] (p1) {\textbf{Logística interna}\\[3pt] Consumibles y herramientas en obra};
+\node[primaria, right=of p1] (p2) {\textbf{Operaciones}\\[3pt] Montaje y mantenimiento. Corte semanal o mensual\\[3pt] (\nec{01})};
+\node[primaria, right=of p2] (p3) {\textbf{Logística externa}\\[3pt] Entrega de la obra y del dossier en 10 días\\[3pt] (\nec{05})};
+\node[primariafuera, right=of p3] (p4) {\textbf{Marketing y ventas}\\[3pt] Cotizaciones y contratos marco};
+\node[primariafuera, right=of p4] (p5) {\textbf{Servicio posventa}\\[3pt] Observaciones y lecciones aprendidas};
+
+\node[below=0.25cm of p3, text width=15.4cm, align=center, text=docInk] {Valor para Chevron: obras sin incidentes de SST y dossier completo en 10 días o menos.};
+\end{tikzpicture}
+\caption{Cadena de valor de Loard. En azul, las actividades que cubre el MVP; con borde punteado, las que quedan para versiones posteriores. El orden sigue el modelo de Porter y no es una secuencia de trabajo.}
+\label{fig:cadena-loard}
+\end{figure}
+
+La Tabla~\ref{tab:cadena-dolores} resume qué pasa hoy en cada actividad y si el MVP la atiende.
+
+{\small
+\begin{longtable}{@{}L{3.1cm}L{8.3cm}L{3.7cm}@{}}
+\caption{Dolores por actividad y alcance del MVP.}\label{tab:cadena-dolores}\\
+\toprule\rowcolor{docHead}\textbf{Actividad} & \textbf{Qué pasa hoy} & \textbf{En el MVP}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Actividad} & \textbf{Qué pasa hoy} & \textbf{En el MVP}\\\midrule\endhead
+\midrule\multicolumn{3}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+Operaciones & El residente o supervisor reporta el avance cada semana o cada mes por WhatsApp, llamadas o Excel. Dirección tarda en aprobarlo. & Sí. Corte de obra con visado.\\
+Logística externa & Calidad arma el dossier al final de la obra. Transcribe a mano los ensayos NDT que el laboratorio envía en PDF. Hay 10 días desde el acta de facturación para entregarlo y el pago a 30 días depende de eso. & Sí. Checklist de seis carpetas, ensayos por junta y exportación.\\
+Infraestructura & Dirección arma a mano el resumen de avance. Los documentos del SIG circulan en copias. & Sí. Tablero, documentos vigentes y bitácora.\\
+Recursos humanos y SST & Los cursos de alturas y espacios confinados y la aptitud médica se revisan a mano. Chevron revisa los requisitos en la entrada y puede dejar por fuera a quien tenga algo vencido. & Sí. Semáforo de vencimientos y bloqueo.\\
+Desarrollo tecnológico & Todo vive en Dropbox, entre copias y carpetas personales. & Sí. Repositorio con búsqueda y versiones.\\
+Logística interna & El residente custodia los insumos sin almacenista. & No.\\
+Marketing y ventas & Las ofertas se arman a mano sobre la plantilla del contrato marco. & No.\\
+Servicio posventa & Las lecciones aprendidas no se registran. & No.\\
+Abastecimiento & Compras pequeñas con caja menor en obra y grandes aprobadas en Bogotá. & No.\\
+\end{longtable}
+}
+
+\paragraph{Dónde duele más.}
+Los dos dolores más caros están en los extremos de la obra. Al inicio, un trabajador vencido frena el frente y expone a Loard ante Chevron, que concentra cerca del 80~\% de su trabajo. Al final, el dossier tarde retrasa el cobro. Los dos tienen la misma causa: la información vive en WhatsApp, correo y Dropbox, sin una versión vigente ni un responsable claro.

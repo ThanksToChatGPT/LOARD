@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Defs_AsIsDossier" targetNamespace="http://loard.co/bpmn" exporter="Loard (rol 3)" exporterVersion="1.0">
+  <bpmn:message id="Message_1" name="Acta de facturación aceptada" />
+  <bpmn:collaboration id="Collab_AsIsDossier">
+    <bpmn:participant id="Part_AsIsDossier" name="Loard Construcciones" processRef="Process_AsIsDossier" />
+    <bpmn:participant id="Part_Chevron" name="Chevron (cliente)" />
+    <bpmn:messageFlow id="Msg_1" name="Acta" sourceRef="Part_Chevron" targetRef="B_Acta" />
+    <bpmn:messageFlow id="Msg_2" name="Dossier" sourceRef="B_Entregar" targetRef="Part_Chevron" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_AsIsDossier" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_AsIsDossier">
+      <bpmn:lane id="Lane_Calidad" name="Calidad (SIG)">
+        <bpmn:flowNodeRef>B_Acta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Buscar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Transcribir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Armar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Completo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Entregar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_Fin</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="B_Acta" name="Acta de facturación aceptada">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_B_Acta" messageRef="Message_1" />
+    </bpmn:startEvent>
+    <bpmn:task id="B_Buscar" name="Buscar soportes en Dropbox y correo (CB-04)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="B_Transcribir" name="Transcribir los informes NDT (CB-05)">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:property id="Prop_D_InformeA" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DIA_D_InformeA"><bpmn:sourceRef>D_InformeA</bpmn:sourceRef><bpmn:targetRef>Prop_D_InformeA</bpmn:targetRef></bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:task id="B_Armar" name="Armar el dossier a mano (CB-06)">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="B_Completo" name="¿Completo?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="B_Entregar" name="Entregar el dossier">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="B_Fin" name="Dossier entregado">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="B_Acta" targetRef="B_Buscar" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="B_Buscar" targetRef="B_Transcribir" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="B_Transcribir" targetRef="B_Armar" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="B_Armar" targetRef="B_Completo" />
+    <bpmn:sequenceFlow id="Flow_5" name="Sí" sourceRef="B_Completo" targetRef="B_Entregar" />
+    <bpmn:sequenceFlow id="Flow_6" name="No" sourceRef="B_Completo" targetRef="B_Buscar" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="B_Entregar" targetRef="B_Fin" />
+    <bpmn:dataObjectReference id="D_InformeA" name="Informe del laboratorio (PDF)" dataObjectRef="DO_D_InformeA" />
+    <bpmn:dataObject id="DO_D_InformeA" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_AsIsDossier">
+    <bpmndi:BPMNPlane id="Plane_AsIsDossier" bpmnElement="Collab_AsIsDossier">
+      <bpmndi:BPMNShape id="Part_AsIsDossier_di" bpmnElement="Part_AsIsDossier" isHorizontal="true"><dc:Bounds x="0" y="80" width="1096" height="200" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Calidad_di" bpmnElement="Lane_Calidad" isHorizontal="true"><dc:Bounds x="30" y="80" width="1066" height="200" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Part_Chevron_di" bpmnElement="Part_Chevron" isHorizontal="true" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="0" y="0" width="1096" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_Acta_di" bpmnElement="B_Acta" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="92" y="190" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="58" y="230" width="104" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_Buscar_di" bpmnElement="B_Buscar" bioc:stroke="#9F2A16" bioc:fill="#F6D3CD" color:background-color="#F6D3CD" color:border-color="#9F2A16"><dc:Bounds x="177" y="166" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_Transcribir_di" bpmnElement="B_Transcribir" bioc:stroke="#9F2A16" bioc:fill="#F6D3CD" color:background-color="#F6D3CD" color:border-color="#9F2A16"><dc:Bounds x="342" y="166" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_Armar_di" bpmnElement="B_Armar" bioc:stroke="#9F2A16" bioc:fill="#F6D3CD" color:background-color="#F6D3CD" color:border-color="#9F2A16"><dc:Bounds x="507" y="166" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_Completo_di" bpmnElement="B_Completo" isMarkerVisible="true" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="696" y="183" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="669" y="145" width="104" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_Entregar_di" bpmnElement="B_Entregar" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="804" y="166" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_Fin_di" bpmnElement="B_Fin" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="983" y="190" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="949" y="230" width="104" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D_InformeA_di" bpmnElement="D_InformeA" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="389" y="93" width="36" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="287" y="103" width="96" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="128" y="208" /><di:waypoint x="177" y="208" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="307" y="208" /><di:waypoint x="342" y="208" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="472" y="208" /><di:waypoint x="507" y="208" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="637" y="208" /><di:waypoint x="696" y="208" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="746" y="208" /><di:waypoint x="804" y="208" /><bpmndi:BPMNLabel><dc:Bounds x="763" y="183" width="24" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="721" y="233" /><di:waypoint x="721" y="253" /><di:waypoint x="242" y="253" /><di:waypoint x="242" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="721" y="229" width="24" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="934" y="208" /><di:waypoint x="983" y="208" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_1_di" bpmnElement="Msg_1"><di:waypoint x="110" y="50" /><di:waypoint x="110" y="190" /><bpmndi:BPMNLabel><dc:Bounds x="116" y="106" width="40" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_2_di" bpmnElement="Msg_2"><di:waypoint x="869" y="166" /><di:waypoint x="869" y="50" /><bpmndi:BPMNLabel><dc:Bounds x="875" y="94" width="56" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_D_InformeA_di" bpmnElement="DIA_D_InformeA"><di:waypoint x="407" y="143" /><di:waypoint x="407" y="166" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
