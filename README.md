@@ -23,6 +23,14 @@ La aplicación Django y React se ejecuta con PostgreSQL y conserva los registros
 - [Alcance del backend y contrato de integración](docs/role1-integracion.md)
 - [Párrafo del ensayo y diagramas del rol 1](docs/role1-ensayo.md)
 
+## Entrega del rol 2
+
+Las pantallas de `frontend/` ya trabajan contra la API: inicio de sesión real, cortes, SST, dossier, bitácora y tablero. También están las correcciones del Hito 1 y el material del capítulo 1 y de la presentación final.
+
+- [Frontend conectado a la API: pantallas, ejecución, pruebas y pendientes](docs/role2-frontend.md)
+- [Requerimientos del MVP (corrección del Hito 1)](Hito%201/Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.tex)
+- [Entrega final: capítulo 1, diapositivas y capturas](Entrega%20final)
+
 ## Mapa del repositorio
 
 | Carpeta | Contenido |
@@ -34,6 +42,7 @@ La aplicación Django y React se ejecuta con PostgreSQL y conserva los registros
 | [Hito 2 - Módulo III](Hito%202/Modulo-III-QC) | Reporte de validación RITE y auditoría de accesibilidad. |
 | [Hito 2 - Módulo IV](Hito%202/Modulo-IV-Persistencia) | Modelo entidad-relación y mapa de API. |
 | [Hito 2/design.md](Hito%202/design.md) | Sistema de diseño: colores, tipografía, retícula, componentes y comportamiento sin señal. |
+| [Entrega final](Entrega%20final) | Capítulo 1 (trazabilidad), diapositivas y capturas de la aplicación conectada a la API. |
 
 ## Documentos (PDF)
 

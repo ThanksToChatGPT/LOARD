@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist{nosep,leftmargin=1.6em}
+\definecolor{marca}{HTML}{0B3A5C}
+\definecolor{barra}{HTML}{E6ECF1}
+\hypersetup{colorlinks=true,linkcolor=marca,urlcolor=marca}
+
+\newcommand{\etiqueta}[1]{\colorbox{barra}{\textbf{\color{marca}#1}}}
+\newcommand{\col}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{Requerimientos del MVP\\[0.3em]
+\large Loard - Corrección del Hito 1}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section*{Qué corrige este documento}
+\addcontentsline{toc}{section}{Qué corrige este documento}
+
+En el Hito 1 la especificación tenía 49 requerimientos funcionales (RF), 37 historias de usuario (175 puntos) y 30 requerimientos no funcionales (RNF). Ese alcance incluía módulos que después salieron del proyecto: inventario, compras y cotizaciones. El MVP quedó en 12 historias (47 puntos), las del documento \emph{Historias de usuario del MVP}.
+
+Este documento deja los requerimientos alineados con esas 12 historias:
+
+\begin{itemize}
+  \item Los RF se recortan a los que cubren las 12 historias y se reescriben según lo que el sistema hace hoy.
+  \item Las historias se clasifican con MoSCoW: las 12 son Must y las demás se describen en una o dos líneas.
+  \item Se revisa INVEST historia por historia.
+  \item Los RNF se escriben en lenguaje sencillo, con su estado real.
+  \item Al final van las filas para el documento de correcciones del Hito 1.
+\end{itemize}
+
+Los códigos RF y RNF son los mismos del Hito 1, para que se pueda seguir cada cambio. El estado de cada requerimiento se comprobó en el sistema conectado a la API, con las cuentas de los cinco perfiles.
+
+\section{Requerimientos funcionales del MVP}
+
+Quedan 23 de los 49 RF del Hito 1 y se agrega uno nuevo (RF-50). \emph{Cumple} indica que el requerimiento funciona como está escrito. \emph{Recortado} indica que se hizo una parte y la columna dice cuál.
+
+{\small
+\begin{longtable}{\col{1.3cm} \col{7.9cm} \col{1.7cm} \col{4.4cm}}
+\toprule
+\textbf{RF} & \textbf{Qué debe hacer el sistema} & \textbf{Historia} & \textbf{Estado en el sistema} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{RF} & \textbf{Qué debe hacer el sistema} & \textbf{Historia} & \textbf{Estado en el sistema} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+RF-40 & Cada persona entra con su cuenta y ve solo los módulos de su rol. No hay acceso para clientes ni interventorías. & HU-M01 & Cumple. El servidor también rechaza lo que el rol no puede hacer. \\
+RF-41 & Los datos de salud se ven según el rol y nunca se guardan diagnósticos ni historias clínicas. & HU-M01, HU-M09 & Cumple. Solo se guarda el concepto y sus fechas. \\
+RF-01 & El residente registra el corte de obra del periodo (semanal o mensual) desde el navegador. & HU-M02 & Cumple. \\
+RF-02 & El corte exige frente, periodo, cantidades ejecutadas, horas por trabajador e insumos. & HU-M02 & Cumple. Si falta un dato, el formulario dice cuál. \\
+RF-03 & El residente adjunta fotografías y PDF al corte y puede reintentar una carga fallida. & HU-M03 & Cumple. PDF, JPG o PNG de hasta 15 MB. \\
+RF-50 & \textbf{Nuevo.} El director visa el corte o lo devuelve con una observación. Cada decisión queda en el historial y el residente puede seguir registrando cortes. & HU-M04 & Cumple. En el Hito 1 era un control sin código (HU-04). \\
+RF-36 & Solo la versión vigente de cada documento del SIG está disponible para la obra. Las anteriores pasan al historial. & HU-M05 & Cumple. \\
+RF-38 & Cada documento del SIG tiene datos para encontrarlo. & HU-M05 & Recortado: código, nombre, versión, carpeta y nota del cambio. Sin cliente, sede ni año. \\
+RF-17 & El dossier de calidad se arma en las 6 carpetas del contrato y se entrega en 10 días calendario desde la aceptación del acta. & HU-M05, HU-M08 & Cumple. El plazo se ve con su fecha límite. Se exporta como ZIP. \\
+RF-39 & Los documentos se buscan rápido. & HU-M06 & Recortado: búsqueda por código o nombre, con filtros de carpeta y estado. No busca dentro del PDF. \\
+RF-14 & Se registran ensayos no destructivos (NDT) ligados a la soldadura. & HU-M07 & Cumple. Cada ensayo queda ligado a una junta y a un requisito de la Carpeta 4. \\
+RF-15 & Se carga el reporte PDF del laboratorio con sus datos. & HU-M07 & Cumple. Los datos se escriben a mano; no se extraen del PDF. \\
+RF-16 & El ensayo se relaciona con el libro de tubería (GT-FR64). & HU-M07 & Recortado: solo la junta soldada. Soldador, electrodo y plano quedan para después. \\
+RF-18 & Antes de la entrega final se revisa que las 6 carpetas estén completas. & HU-M08 & Cumple. Sin el 100\,\% validado solo se exporta un borrador marcado como incompleto. \\
+RF-45 & SST registra los cursos críticos de cada trabajador con su certificado y fecha de vencimiento. & HU-M09 & Cumple. El certificado acepta PDF, PNG o JPG de hasta 10 MB. \\
+RF-46 & El sistema avisa 30 y 15 días antes de que venza un curso o la aptitud médica. & HU-M09 & Cumple en pantalla (semáforo). Sin correos. \\
+RF-47 & SST registra el concepto de aptitud médica y su vigencia. El residente solo ve si el trabajador está habilitado. & HU-M09 & Recortado: concepto y fechas. Sin restricciones por tarea. \\
+RF-49 & Se registran las inducciones obligatorias del personal. & HU-M09 & Recortado: la inducción es un curso más, con vencimiento. Sin control por planta. \\
+RF-48 & Nadie con un curso vencido o sin aptitud médica puede quedar en un corte. No hay excepciones. & HU-M10 & Cumple. La pantalla no deja elegirlo y el servidor rechaza el corte si llega. \\
+RF-43 & Cada cambio queda registrado con usuario, fecha y acción, y ese registro no se puede modificar. & HU-M11 & Cumple. No se guarda la IP. \\
+RF-44 & La bitácora se consulta para revisiones de calidad. & HU-M11 & Recortado: consulta por corte o requisito. Sin exportar ni filtrar por usuario. \\
+RF-06 & Se muestra el avance físico por actividad frente a lo previsto. & HU-M12 & Cumple. Solo cuentan los cortes visados. \\
+RF-30 & El tablero muestra el avance del proyecto. & HU-M12 & Recortado: avance físico, tiempo del contrato y dossier. Sin costos ni reportes para finanzas. \\
+RF-31 & El sistema alerta si el tiempo transcurrido va por delante del avance físico. & HU-M12 & Recortado: el tablero dice cuántos puntos va el avance por debajo o por encima del tiempo. No envía avisos. \\
+\end{longtable}
+}
+
+\subsection{Requerimientos que salen del MVP}
+
+Estos 26 RF no corresponden a ninguna de las 12 historias. No se borran de la historia del proyecto: quedan clasificados en la sección~\ref{sec:moscow}.
+
+{\small
+\begin{longtable}{\col{2.5cm} \col{3.6cm} \col{5.9cm} \col{3.3cm}}
+\toprule
+\textbf{RF} & \textbf{Tema} & \textbf{Por qué sale} & \textbf{Clasificación} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{RF} & \textbf{Tema} & \textbf{Por qué sale} & \textbf{Clasificación} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+RF-08 a RF-11, RF-13 & Inventario de consumibles, mermas y asignación de equipos & Módulo retirado del alcance. & Won't (este release) \\
+RF-12 & Hoja de vida de equipos & No es parte del dossier ni de SST. Lo pidieron en la validación RITE. & Should (HU-R04) \\
+RF-19 a RF-25 & Tarifas, APU y cotizaciones & Módulo de cotizaciones retirado del alcance. & Won't (este release) \\
+RF-26 a RF-29 & Requisiciones, caja menor y órdenes de compra & Módulo de compras retirado del alcance. & Won't (este release) \\
+RF-04 & Actas y reportes del corte en PDF o Excel & El MVP muestra el corte en pantalla; la descarga para el cliente va después. & Should (HU-R07) \\
+RF-05 & Inspecciones SST sin conexión en Android & Necesita una aplicación móvil. El MVP guarda borradores en el navegador. & Could \\
+RF-07, RF-33 & Rendimiento y desvío de costos de mano de obra & Necesitan los costos cotizados, que salieron con cotizaciones. & Won't (este release) \\
+RF-32 & Concentración comercial por cliente & Es un análisis comercial, no de calidad ni de SST. & Won't (este release) \\
+RF-34 & Lecciones aprendidas & No ayuda a los dos objetivos del MVP. & Could \\
+RF-35 & Migración del repositorio de Dropbox & Es una tarea de puesta en marcha, no una función del sistema. & Should (puesta en marcha) \\
+RF-37 & Reserva de documentos al editarlos & En el MVP solo Calidad publica documentos, así que no hay ediciones cruzadas. & Could \\
+RF-42 & Firma manuscrita digitalizada & Tiene requisitos legales y de consentimiento que el MVP no cubre. & Won't (este release) \\
+\end{longtable}
+}
+
+\section{Priorización MoSCoW}
+\label{sec:moscow}
+
+\textbf{Must.} Las 12 historias del MVP, 47 puntos. Sin ellas no se cumplen los dos objetivos: entregar el dossier en 10 días o menos y no tener a nadie con SST vencido en un frente.
+
+\begin{center}\small
+\begin{tabular}{\col{1.6cm} \col{9.4cm} \col{1.6cm}}
+\toprule
+\textbf{Código} & \textbf{Historia} & \textbf{Puntos} \\ \midrule
+HU-M01 & Iniciar sesión y ver solo lo que corresponde al rol & 3 \\
+HU-M02 & Registrar el corte de obra & 5 \\
+HU-M03 & Adjuntar fotografías y soportes al corte & 2 \\
+HU-M04 & Visar o devolver el corte & 3 \\
+HU-M05 & Publicar documentos vigentes y armar la checklist & 5 \\
+HU-M06 & Cargar soportes en la checklist y buscar documentos & 3 \\
+HU-M07 & Registrar ensayos NDT ligados a una junta & 5 \\
+HU-M08 & Monitorear el avance del dossier y exportarlo & 5 \\
+HU-M09 & Registrar cursos y aptitud médica con semáforo & 5 \\
+HU-M10 & Asignar personal al corte con bloqueo SST & 3 \\
+HU-M11 & Consultar la bitácora de cambios & 3 \\
+HU-M12 & Consultar el tablero de avance & 5 \\ \midrule
+ & \textbf{Total} & \textbf{47} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Should.} Útiles para el día a día; el MVP funciona sin ellas porque hay una forma manual de hacerlo.
+\begin{itemize}
+  \item \textbf{HU-R01.} El residente detalla las actividades de tubería y de obra civil por separado.
+  \item \textbf{HU-R02.} SST registra la calificación vigente de cada soldador.
+  \item \textbf{HU-R04.} Se lleva la hoja de vida de herramientas y equipos con su mantenimiento.
+  \item \textbf{HU-R07.} El director descarga el corte mensual para entregarlo al cliente.
+  \item \textbf{HU-R08.} Cada residente ve solo los cortes y documentos de su obra.
+  \item \textbf{HU-R09.} El residente registra un proyecto nuevo y el director recibe el aviso.
+  \item \textbf{HU-R10.} Llegan correos cuando devuelven un corte o hay soportes por revisar, y un recordatorio antes de facturar.
+  \item \textbf{Migración documental.} Pasar a la plataforma los documentos de los últimos 3 años que hoy están en Dropbox.
+\end{itemize}
+
+\textbf{Could.} Se hacen si sobra capacidad.
+\begin{itemize}
+  \item \textbf{HU-R03.} Registrar los lotes de materiales que llegan al proyecto.
+  \item \textbf{HU-R05.} Hacer la revisión diaria de equipos y herramientas.
+  \item \textbf{HU-R06.} Anotar el clima del día en el corte.
+  \item \textbf{HU-R11.} Que el encargado SST de cada obra actualice los cursos de su personal.
+  \item \textbf{Inspecciones sin señal en el celular.} Registrar inspecciones SST en Android sin conexión y enviarlas al volver la señal.
+  \item \textbf{Reserva de documentos.} Bloquear un documento mientras alguien lo edita.
+  \item \textbf{Lecciones aprendidas.} Guardar lo que salió mal en una obra para la siguiente cotización.
+\end{itemize}
+
+\textbf{Won't (este release).} Quedan registrados, pero salen del objetivo del sistema.
+\begin{itemize}
+  \item \textbf{Compras.} Requisiciones, caja menor, aprobaciones en Bogotá, comparación de proveedores y seguimiento de órdenes de compra.
+  \item \textbf{Cotizaciones.} Tarifas congeladas, APU, plantilla GC-FR04 e imprevistos.
+  \item \textbf{Inventario.} Consumibles por frente, mermas y avisos de reorden.
+  \item \textbf{Costos de obra.} Rendimiento y desvío de mano de obra frente a lo cotizado, dinero ejecutado y facturado en el tablero.
+  \item \textbf{Concentración comercial.} Cuánto depende la empresa de cada cliente.
+  \item \textbf{Firma manuscrita.} Insertar la firma digitalizada en actas y certificados.
+  \item \textbf{Nómina, caja y MS Project.} Pedidos de la validación RITE que no son del sistema de calidad y SST.
+\end{itemize}
+
+\section{Revisión INVEST}
+
+Cada letra se revisó historia por historia: \textbf{I}ndependiente, \textbf{N}egociable, \textbf{V}aliosa, \textbf{E}stimable, pequeña (\textbf{S}mall) y que se pueda probar (\textbf{T}estable). Las 12 historias son negociables, valiosas y estimables: cada una tiene un rol, un beneficio y sus puntos. Por eso la tabla muestra solo independencia, tamaño y prueba.
+
+{\small
+\begin{longtable}{\col{1.5cm} \col{4.2cm} \col{1.9cm} \col{7.7cm}}
+\toprule
+\textbf{Historia} & \textbf{Independiente} & \textbf{Pequeña} & \textbf{Cómo se prueba} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Historia} & \textbf{Independiente} & \textbf{Pequeña} & \textbf{Cómo se prueba} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+HU-M01 & Sí & Sí (3) & Entrar con cada perfil; probar una contraseña errada y abrir un módulo de otro rol. \\
+HU-M02 & Sí. Usa los catálogos del proyecto. & Sí (5) & Guardar un corte; dejar un dato vacío y ver el mensaje; corregir uno devuelto. \\
+HU-M03 & Parcial: necesita un corte guardado. & Sí (2) & Subir una foto y un PDF; subir un archivo no permitido. \\
+HU-M04 & Parcial: necesita un corte en revisión. & Sí (3) & Visar un corte y devolver otro con observación; ver ambos en el historial. \\
+HU-M05 & Sí & Sí (5) & Publicar un documento y su versión 2; agregar un requisito a una carpeta. \\
+HU-M06 & Parcial: necesita requisitos en la checklist. & Sí (3) & Cargar un PDF, validarlo u observarlo; buscar por código y carpeta. \\
+HU-M07 & Parcial: necesita juntas del proyecto. & Sí (5) & Registrar un ensayo conforme y otro No conforme; ver que el segundo deja el requisito observado. \\
+HU-M08 & Parcial: lee los estados de M05 a M07. & Sí (5) & Registrar el acta; exportar el borrador; ver que el ZIP final se bloquea si falta un requisito. \\
+HU-M09 & Sí & Sí (5) & Registrar un curso con certificado y una aptitud; ver el semáforo a 30 y 15 días. \\
+HU-M10 & Parcial: lee el estado SST de M09. & Sí (3) & Intentar agregar a un trabajador vencido al corte; enviarlo por la API y ver el rechazo. \\
+HU-M11 & Parcial: muestra eventos de otras historias. & Sí (3) & Devolver un corte y observar un requisito; ver quién, cuándo y por qué. \\
+HU-M12 & Parcial: lee cortes visados y el dossier. & Sí (5) & Comparar el avance del tablero con los cortes visados del periodo. \\
+\end{longtable}
+}
+
+\textbf{Independencia.} Las dependencias marcadas como parciales son de datos, no de orden de construcción. Cada historia se puede programar y probar sola con los datos de ejemplo de la base de prueba.
+
+\textbf{Tamaño.} En el Hito 1 había historias de 8 y 13 puntos que no cabían en un sprint. Ahora la más grande tiene 5 puntos.
+
+\textbf{Prueba.} Las reglas de cada historia tienen pruebas automáticas: 99 en el frontend y 35 en el backend. Además, cada historia se probó en el navegador con la cuenta de su rol.
+
+\section{Requerimientos no funcionales en lenguaje sencillo}
+
+Los 30 RNF del Hito 1 se reescriben en frases que cualquier persona de la obra entiende. Solo quedan los que aplican al MVP. El estado dice lo que hay hoy, sin adornos.
+
+{\small
+\begin{longtable}{\col{1.6cm} \col{8.1cm} \col{6cm}}
+\toprule
+\textbf{Hito 1} & \textbf{En palabras sencillas} & \textbf{Estado hoy} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Hito 1} & \textbf{En palabras sencillas} & \textbf{Estado hoy} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+RNF-07 & Si se va la señal mientras se llena un corte o un ensayo, no se pierde lo escrito. Meta: hasta 6 horas sin señal. & Parcial. Queda un borrador en el navegador y la persona lo envía cuando vuelve la señal. El envío automático va en la versión 2. \\
+RNF-15 & Nadie ve diagnósticos médicos. Solo se guarda si la persona está habilitada y hasta cuándo. El residente ve si un trabajador puede ir a la obra y por qué no, nada más. & Cumple. \\
+RNF-13 & Cada persona entra con su correo y su contraseña. Las contraseñas no están en el código y el servidor no las guarda tal cual, sino protegidas. & Cumple. El doble factor para Gerencia queda pendiente. \\
+RNF-15 & Cada perfil ve solo lo suyo. Si alguien intenta abrir otro módulo, el sistema no lo deja. & Cumple, en la pantalla y en el servidor. \\
+RNF-17 & La sesión no queda abierta para siempre. & Parcial. Termina al cerrar la pestaña y a las 8 horas. El cierre a los 30 minutos sin uso está pendiente. \\
+RNF-16 & Cada cambio de estado queda anotado con quién, cuándo y por qué, y esa nota no se puede borrar ni cambiar. & Cumple. No se guarda la IP. \\
+RNF-12 & Cuando algo falla, el mensaje dice qué pasó y qué hacer. Por ejemplo, qué trabajador está bloqueado y por qué. & Cumple. \\
+RNF-10 & Todo está en español y con las palabras de la obra: corte, visado, dossier, GT-FR64. & Cumple. \\
+RNF-22 & Se usa en Chrome o Edge desde el computador de la obra, y también desde el celular. & Cumple. La interfaz se adapta a pantallas pequeñas. \\
+RNF-24 & El dossier solo recibe PDF de hasta 15 MB y se descarga como un ZIP con las seis carpetas. & Cumple. En el Hito 1 era un solo PDF unido. \\
+RNF-02 & Guardar un corte tarda menos de 2 segundos con buena conexión. & Pendiente de medir en el piloto. \\
+RNF-06 & Hay copia de seguridad todos los días y la información se recupera en menos de 4 horas si algo falla. & Pendiente. Se define en el capítulo 2 (mantenimiento). \\
+RNF-21 & Los registros de SST se guardan por lo menos 20 años, como pide el Decreto 1072. & Pendiente. Hoy nada se borra, pero falta la política escrita. \\
+RNF-18 & Los datos personales se usan solo para lo necesario, como pide la Ley 1581. & Parcial. Acceso por rol y sin datos clínicos; falta el aviso de privacidad. \\
+RNF-11 & Las pantallas se leen bien: buen contraste y texto que se puede agrandar. & Parcial. Se revisó con heurísticas en el Hito 2; falta una revisión WCAG completa. \\
+RNF-30 & Solo se usa software libre o con licencia: Django, React y PostgreSQL. & Cumple. \\
+\end{longtable}
+}
+
+\section{Filas para el documento de correcciones del Hito 1}
+
+Estas filas se agregan a la tabla de correcciones del Hito 1. Si esa tabla tiene la columna «qué dijo el profesor», se llena con el comentario recibido en la sustentación.
+
+{\small
+\begin{longtable}{\col{2.4cm} \col{4.3cm} \col{5.2cm} \col{3.4cm}}
+\toprule
+\textbf{Tema} & \textbf{Antes (Hito 1)} & \textbf{Ahora} & \textbf{Dónde quedó} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Tema} & \textbf{Antes (Hito 1)} & \textbf{Ahora} & \textbf{Dónde quedó} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+Requerimientos funcionales & 49 RF en 8 módulos, con inventario, compras y cotizaciones. & 23 RF que cubren las 12 historias, escritos según lo que hace el sistema, más el RF-50 del visado. & Requerimientos del MVP, sección 1. \\
+Historias de usuario & 37 historias, 175 puntos, algunas de 8 y 13 puntos. & 12 historias, 47 puntos, ninguna de más de 5 puntos. & Historias de usuario del MVP. \\
+Visado del corte & El visado (HU-04) no tenía requerimiento propio. & RF-50: visar o devolver con observación y dejarlo en el historial. & Requerimientos del MVP, sección 1. \\
+MoSCoW & 22 Must, 14 Should y 1 Could, todos dentro del alcance. & 12 Must. Las demás historias van como Should, Could o Won't en una o dos líneas. & Requerimientos del MVP, sección 2. \\
+INVEST & Un párrafo general para las 37 historias. & Tabla historia por historia, con dependencias y forma de prueba. & Requerimientos del MVP, sección 3. \\
+Requerimientos no funcionales & 30 RNF técnicos con métricas de prueba. & Los RNF que aplican al MVP, en 16 frases sencillas y con su estado real. & Requerimientos del MVP, sección 4. \\
+Trazabilidad & Necesidad, RF e historia. & Requerimiento, pantalla, endpoint de la API y tabla de la base de datos. & Entrega final, capítulo 1. \\
+\end{longtable}
+}
+
+\end{document}

@@ -5,6 +5,7 @@
 | Documento | Contenido |
 | --- | --- |
 | [Historias de usuario del MVP (PDF)](Historias%20de%20usuario/Historias%20de%20usuario.pdf), [fuente .tex](Historias%20de%20usuario/Historias%20de%20usuario.tex) | Las 12 historias del MVP (47 puntos): rol, descripción "como / quiero / para", criterios de aceptación y pantalla del prototipo que la resuelve. |
+| [Requerimientos del MVP (fuente .tex)](Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.tex) | Corrección del Hito 1: de 49 RF quedan los que cubren las 12 historias, priorización MoSCoW, revisión INVEST, RNF en lenguaje sencillo y filas para el documento de correcciones. |
 
 ## Dónde ver cada historia en el prototipo
 
