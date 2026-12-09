@@ -21,7 +21,7 @@
 \hypersetup{colorlinks=true,linkcolor=marca,urlcolor=marca}
 
 \newcommand{\etiqueta}[1]{\colorbox{barra}{\textbf{\color{marca}#1}}}
-\newcommand{\col}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \title{Requerimientos del MVP\\[0.3em]
 \large Loard - Corrección del Hito 1}
@@ -54,7 +54,7 @@ Los códigos RF y RNF son los mismos del Hito 1, para que se pueda seguir cada c
 Quedan 23 de los 49 RF del Hito 1 y se agrega uno nuevo (RF-50). \emph{Cumple} indica que el requerimiento funciona como está escrito. \emph{Recortado} indica que se hizo una parte y la columna dice cuál.
 
 {\small
-\begin{longtable}{\col{1.3cm} \col{7.9cm} \col{1.7cm} \col{4.4cm}}
+\begin{longtable}{C{1.3cm} C{7.9cm} C{1.7cm} C{4.4cm}}
 \toprule
 \textbf{RF} & \textbf{Qué debe hacer el sistema} & \textbf{Historia} & \textbf{Estado en el sistema} \\ \midrule
 \endfirsthead
@@ -95,7 +95,7 @@ RF-31 & El sistema alerta si el tiempo transcurrido va por delante del avance f�
 Estos 26 RF no corresponden a ninguna de las 12 historias. No se borran de la historia del proyecto: quedan clasificados en la sección~\ref{sec:moscow}.
 
 {\small
-\begin{longtable}{\col{2.5cm} \col{3.6cm} \col{5.9cm} \col{3.3cm}}
+\begin{longtable}{C{2.5cm} C{3.6cm} C{5.9cm} C{3.3cm}}
 \toprule
 \textbf{RF} & \textbf{Tema} & \textbf{Por qué sale} & \textbf{Clasificación} \\ \midrule
 \endfirsthead
@@ -125,7 +125,7 @@ RF-42 & Firma manuscrita digitalizada & Tiene requisitos legales y de consentimi
 \textbf{Must.} Las 12 historias del MVP, 47 puntos. Sin ellas no se cumplen los dos objetivos: entregar el dossier en 10 días o menos y no tener a nadie con SST vencido en un frente.
 
 \begin{center}\small
-\begin{tabular}{\col{1.6cm} \col{9.4cm} \col{1.6cm}}
+\begin{tabular}{C{1.6cm} C{9.4cm} C{1.6cm}}
 \toprule
 \textbf{Código} & \textbf{Historia} & \textbf{Puntos} \\ \midrule
 HU-M01 & Iniciar sesión y ver solo lo que corresponde al rol & 3 \\
@@ -184,7 +184,7 @@ HU-M12 & Consultar el tablero de avance & 5 \\ \midrule
 Cada letra se revisó historia por historia: \textbf{I}ndependiente, \textbf{N}egociable, \textbf{V}aliosa, \textbf{E}stimable, pequeña (\textbf{S}mall) y que se pueda probar (\textbf{T}estable). Las 12 historias son negociables, valiosas y estimables: cada una tiene un rol, un beneficio y sus puntos. Por eso la tabla muestra solo independencia, tamaño y prueba.
 
 {\small
-\begin{longtable}{\col{1.5cm} \col{4.2cm} \col{1.9cm} \col{7.7cm}}
+\begin{longtable}{C{1.5cm} C{4.2cm} C{1.9cm} C{7.7cm}}
 \toprule
 \textbf{Historia} & \textbf{Independiente} & \textbf{Pequeña} & \textbf{Cómo se prueba} \\ \midrule
 \endfirsthead
@@ -219,7 +219,7 @@ HU-M12 & Parcial: lee cortes visados y el dossier. & Sí (5) & Comparar el avanc
 Los 30 RNF del Hito 1 se reescriben en frases que cualquier persona de la obra entiende. Solo quedan los que aplican al MVP. El estado dice lo que hay hoy, sin adornos.
 
 {\small
-\begin{longtable}{\col{1.6cm} \col{8.1cm} \col{6cm}}
+\begin{longtable}{C{1.6cm} C{8.1cm} C{6cm}}
 \toprule
 \textbf{Hito 1} & \textbf{En palabras sencillas} & \textbf{Estado hoy} \\ \midrule
 \endfirsthead
@@ -252,7 +252,7 @@ RNF-30 & Solo se usa software libre o con licencia: Django, React y PostgreSQL. 
 Estas filas se agregan a la tabla de correcciones del Hito 1. Si esa tabla tiene la columna «qué dijo el profesor», se llena con el comentario recibido en la sustentación.
 
 {\small
-\begin{longtable}{\col{2.4cm} \col{4.3cm} \col{5.2cm} \col{3.4cm}}
+\begin{longtable}{C{2.4cm} C{4.3cm} C{5.2cm} C{3.4cm}}
 \toprule
 \textbf{Tema} & \textbf{Antes (Hito 1)} & \textbf{Ahora} & \textbf{Dónde quedó} \\ \midrule
 \endfirsthead
