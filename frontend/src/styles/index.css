@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-surface font-sans text-body-md text-on-surface antialiased;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  /*
+   * Superficies. Además del fondo, cada una redefine --focus-offset para que
+   * el espacio del anillo de foco tome el color de donde está el control (#2.2).
+   * Usarlas en tarjetas, drawers, modales, toasts y menú en lugar de bg-* suelto.
+   */
+  .sf-page {
+    background-color: var(--surface);
+    --focus-offset: var(--surface);
+  }
+  .sf-container {
+    background-color: var(--surface-container);
+    --focus-offset: var(--surface-container);
+  }
+  .sf-low {
+    background-color: var(--surface-container-low);
+    --focus-offset: var(--surface-container-low);
+  }
+  .sf-inverse {
+    background-color: var(--inverse-surface);
+    color: var(--inverse-on-surface);
+    --focus-offset: var(--inverse-surface);
+    --focus-ring: var(--inverse-primary);
+  }
+  .sf-nav {
+    background-color: var(--nav-surface);
+    color: var(--on-nav);
+    --focus-offset: var(--nav-surface);
+    --focus-ring: var(--nav-indicator);
+  }
+
+  /* Tarjeta estática: borde decorativo + sombra mínima (#4). */
+  .card {
+    @apply sf-container rounded-md border border-outline-variant shadow-1;
+  }
+
+  /* Retícula 12–8–4 con sus gutters y márgenes (#4, #11.1). */
+  .grid-page {
+    @apply grid grid-cols-4 gap-gutter-md px-gutter-md tablet:grid-cols-8 tablet:px-gutter-lg desktop:grid-cols-12 desktop:gap-gutter-lg;
+  }
+}
+
+/* Anillo de foco: 2px, separado 2px, con el espacio del color de la superficie. */
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus-offset), 0 0 0 4px var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.demo-login { min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; }
+.demo-login-brand { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: 48px; }
+.demo-login-form { display: flex; align-items: center; justify-content: center; padding: 48px; }
+/* Actividad, cantidad y «Quitar» en una sola fila: misma base y mismo alto (48 px) en escritorio y en móvil. */
+.demo-resource-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 190px) 48px; align-items: end; gap: 16px; }
+.demo-resource-row select, .demo-resource-row input, .demo-resource-row button { height: 48px; min-height: 48px; }
+.demo-resource-row button { padding-inline: 0; }
+@media (max-width: 767px) {
+  .demo-login { grid-template-columns: 1fr; }
+  .demo-login-brand { padding: 24px; gap: 32px; }
+  .demo-login-form { padding: 32px 16px; }
+  .demo-resource-row { grid-template-columns: minmax(0, 1fr) 96px 48px; gap: 8px; }
+}
