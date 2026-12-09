@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck, FileText, Image as ImageIcon, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Button, FileUpload } from '@/components';
-import { esDuplicado, formatoTamano, resumenSoportes, tipoSoporte } from './soportes';
+import { esDuplicado, formatoTamano, resumenSoportes, tipoSoporte, validarSoporte } from './soportes';
 
 /** Archivo elegido mientras se registra el corte. Se asocia al corte al guardarlo. */
 export interface SoportePendiente { clave: string; archivo: File; url: string }
@@ -20,6 +20,8 @@ export function SoportesPorGuardar({ pendientes, onChange }: { pendientes: Sopor
     const nuevos: SoportePendiente[] = [];
     const avisos: string[] = [];
     for (const archivo of archivos) {
+      const invalido = validarSoporte(archivo);
+      if (invalido) { avisos.push(invalido); continue; }
       if (esDuplicado(conocidos, archivo)) { avisos.push(`«${archivo.name}» ya está en la lista.`); continue; }
       conocidos.push({ nombre: archivo.name, tipoMime: archivo.type, bytes: archivo.size });
       nuevos.push({ clave: crypto.randomUUID(), archivo, url: URL.createObjectURL(archivo) });
@@ -76,7 +78,7 @@ export function SoportesPorGuardar({ pendientes, onChange }: { pendientes: Sopor
           {repetidos.map(aviso => (
             <li key={aviso} className="flex items-start gap-gutter-xs text-body-sm text-warning">
               <CircleAlert aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0" />
-              <span>{aviso} No se volvió a agregar.</span>
+              <span>{aviso} No se agregó.</span>
             </li>
           ))}
         </ul>

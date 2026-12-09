@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { esFormulario, type FormularioCorteDemo } from './modeloDemo';
+import { esFormulario, type DatosCorte } from './modelo';
 
-interface Borrador { datos: FormularioCorteDemo; solicitud: string; version: number; motivo: string; fecha: string }
+interface Borrador { datos: DatosCorte; solicitud: string; version: number; motivo: string; fecha: string }
 
 function leer(clave: string): Borrador | null {
   try {
@@ -11,7 +11,7 @@ function leer(clave: string): Borrador | null {
   } catch { return null; }
 }
 
-export function useBorradorDemo(clave: string, contenido: Omit<Borrador, 'fecha'>, sucio: boolean) {
+export function useBorrador(clave: string, contenido: Omit<Borrador, 'fecha'>, sucio: boolean) {
   const [pendiente, setPendiente] = useState(() => leer(clave));
   const [estado, setEstado] = useState('');
   const ultimo = useRef({ contenido, sucio, pendiente });

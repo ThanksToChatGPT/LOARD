@@ -1,11 +1,11 @@
 import { CloudOff, Lock, RefreshCw } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { Checkbox, SearchField, StatusBadge } from '@/components';
+import { Banner, Checkbox, SearchField, StatusBadge } from '@/components';
 import { cn } from '@/lib/cn';
-import { formatoCedula, formatoFecha, formatoHora, plural } from '@/lib/formato';
+import { formatoCedula, formatoFecha, plural } from '@/lib/formato';
 import { esAsignable } from '@/lib/semaforo';
 import { textoOtros } from '@/lib/sst/evaluacion';
-import { HOY_SST, SINCRONIZADO_EN } from '@/lib/sst/fechas';
+import { HOY_SST } from '@/lib/sst/fechas';
 import { useSst, type FilaPersonal } from '@/lib/sst/SstContext';
 import { alertasDeVigencia, opcionesPersonal, textoAlerta } from './personal';
 
@@ -21,7 +21,7 @@ export interface SelectorPersonalProps {
  * con candado y el motivo exacto, y no se pueden marcar.
  */
 export function SelectorPersonal({ seleccionados, onCambiar, className }: SelectorPersonalProps) {
-  const { filas, enLinea } = useSst();
+  const { filas, enLinea, cargando, error } = useSst();
   const [busqueda, setBusqueda] = useState('');
   // Cada intento suma 1 para reiniciar la sacudida aunque sea la misma fila.
   const [sacudida, setSacudida] = useState<{ id: string; n: number } | null>(null);
@@ -68,6 +68,8 @@ export function SelectorPersonal({ seleccionados, onCambiar, className }: Select
           Solo puedes agregar trabajadores habilitados. Los vencidos o No Habilitado aparecen al final con el motivo.
         </p>
       </div>
+      {error && <Banner tone="error" title="No se pudo cargar el personal">{error}</Banner>}
+      {cargando && <p role="status" className="text-body-md text-on-surface-muted">Consultando el estado SST del personal…</p>}
 
       <SearchField
         size="field"
@@ -87,8 +89,8 @@ export function SelectorPersonal({ seleccionados, onCambiar, className }: Select
         <p className="flex items-start gap-gutter-xs text-body-sm tabular-nums text-warning">
           <CloudOff aria-hidden="true" className="mt-px h-4 w-4 shrink-0" />
           <span>
-            <strong className="font-semibold">Sin señal: datos SST actualizados hoy a las {formatoHora(SINCRONIZADO_EN)}.</strong>{' '}
-            La habilitación de cada trabajador se revisa antes del guardado local de esta demostración.
+            <strong className="font-semibold">Sin señal: ves el último estado SST cargado.</strong>{' '}
+            Al guardar el corte, el servidor vuelve a revisar la habilitación de cada trabajador.
           </span>
         </p>
       )}
@@ -189,7 +191,7 @@ function FilaTrabajador({ fila, marcado, sacudida, resaltado, onCambiar, onInten
         label={<span className={cn('text-title-md', !bloqueado && 'text-on-surface')}>{t.nombre}</span>}
         description={
           <span className="tabular-nums">
-            C.C. {formatoCedula(t.cedula)} · {t.cargo} · {t.frente}
+            {[`C.C. ${formatoCedula(t.cedula)}`, t.cargo, t.frente].filter(Boolean).join(' · ')}
           </span>
         }
         checked={!bloqueado && marcado}

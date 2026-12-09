@@ -1,14 +1,10 @@
 import { LayoutPrototipo } from '@/LayoutPrototipo';
-import { formatoHora } from '@/lib/formato';
-import { SINCRONIZADO_EN } from '@/lib/sst/fechas';
-import { RESIDENTE } from './datos';
 
-/** Pantallas de cortes de obra, vistas por el Ingeniero Residente. */
+/** Pantallas de cortes de obra: registro del residente, visado del director y consulta de calidad y gerencia. */
 export function CortesLayout() {
   return (
     <LayoutPrototipo
-      usuario={RESIDENTE}
-      mensajeSinSenal={`Sin conexión. El selector usa los datos de demostración SST de las ${formatoHora(SINCRONIZADO_EN)}. Puedes guardar la selección en este navegador.`}
+      mensajeSinSenal="Sin conexión. Ves los últimos cortes cargados; guardar, visar o adjuntar soportes requiere señal. El borrador del formulario queda en este navegador."
     />
   );
 }

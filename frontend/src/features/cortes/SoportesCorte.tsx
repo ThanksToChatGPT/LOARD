@@ -1,22 +1,21 @@
 import { CircleAlert, CircleCheck, Download, Eye, FileText, Image as ImageIcon, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Banner, Button, Drawer, FileUpload, UploadItem, useToast, type UploadStatus } from '@/components';
-import { useAuthDemo } from '@/features/acceso/AuthDemo';
+import { useAuth } from '@/features/acceso/Auth';
 import { formatoFechaHora } from '@/lib/formato';
 import { useSst } from '@/lib/sst/SstContext';
-import { useCortesDemo } from './CortesDemoContext';
-import type { CorteDemo } from './modeloDemo';
+import { useCortes } from './CortesContext';
+import { guardarDescarga, descargar } from '@/lib/api/cliente';
+import type { Corte } from './modelo';
 import {
-  esDuplicado, formatoTamano, motivoSinPermisoSoportes, registrarUrlSoporte, resumenSoportes,
-  soportesActivos, tipoSoporte, urlSoporte, type SoporteDemo,
+  esDuplicado, formatoTamano, motivoSinPermisoSoportes, resumenSoportes,
+  soportesActivos, tipoSoporte, validarSoporte, type Soporte,
 } from './soportes';
 
 interface Subida {
   clave: string;
   archivo: File;
-  url: string;
   estado: UploadStatus;
-  progreso: number;
   error?: string;
 }
 
@@ -24,10 +23,11 @@ interface Subida {
  * HU-M03 · Fotografías y PDF del corte.
  * El residente autor agrega y retira soportes mientras el corte no esté visado.
  * Los demás perfiles los consultan en el mismo lugar (criterio 5).
+ * Sin señal, los archivos esperan en cola y se envían solos al volver la conexión.
  */
-export function SoportesCorte({ corte }: { corte: CorteDemo }) {
-  const { usuario } = useAuthDemo();
-  const { soportes, errorSoportes, agregarSoporte, retirarSoporte } = useCortesDemo();
+export function SoportesCorte({ corte }: { corte: Corte }) {
+  const { usuario } = useAuth();
+  const { soportes, errorSoportes, agregarSoporte, retirarSoporte } = useCortes();
   const { enLinea } = useSst();
   const toast = useToast();
   const tituloId = useId();
@@ -36,60 +36,38 @@ export function SoportesCorte({ corte }: { corte: CorteDemo }) {
   const [ocultos, setOcultos] = useState<string[]>([]);
   const [recientes, setRecientes] = useState<string[]>([]);
   const [repetidos, setRepetidos] = useState<string[]>([]);
-  const [abierto, setAbierto] = useState<SoporteDemo | null>(null);
+  const [abierto, setAbierto] = useState<Soporte | null>(null);
 
   const motivo = motivoSinPermisoSoportes(corte, usuario);
   const puedeModificar = motivo === null;
-  const esAutor = usuario?.rol === 'residente' && usuario.correo === corte.autorCorreo;
+  const esAutor = usuario?.rol === 'residente' && corte.puedeEditar;
   const activos = soportesActivos(soportes, corte.id).filter(s => !ocultos.includes(s.id));
 
-  // Los temporizadores leen siempre los valores más recientes sin reiniciarse en cada render.
-  const actual = useRef({ subidas, corte, usuario, agregarSoporte });
-  useEffect(() => { actual.current = { subidas, corte, usuario, agregarSoporte }; });
-
-  // Progreso simulado de cada archivo hacia el almacenamiento (#7.2).
-  const hayCarga = subidas.some(s => s.estado === 'uploading');
+  // Envía al servidor los archivos en espera. La clave de cada archivo evita duplicados si se reintenta.
+  const enviando = useRef(new Set<string>());
   useEffect(() => {
-    if (!hayCarga) return;
-    const t = window.setTimeout(() => setSubidas(lista => lista.map((s): Subida => {
-      if (s.estado !== 'uploading') return s;
-      const progreso = Math.min(100, s.progreso + 9 + Math.random() * 14);
-      return { ...s, progreso, estado: progreso >= 100 ? 'confirming' : 'uploading' };
-    })), 180);
-    return () => window.clearTimeout(t);
-  }, [subidas, hayCarga]);
+    if (!enLinea) {
+      setSubidas(lista => lista.map((s): Subida => (s.estado === 'uploading' ? { ...s, estado: 'queued' } : s)));
+      return;
+    }
+    for (const subida of subidas) {
+      if (subida.estado !== 'queued' || enviando.current.has(subida.clave)) continue;
+      enviando.current.add(subida.clave);
+      setSubidas(lista => lista.map((s): Subida => (s.clave === subida.clave ? { ...s, estado: 'uploading' } : s)));
+      agregarSoporte(corte, subida.archivo, subida.clave)
+        .then(soporte => {
+          setRecientes(ids => [...ids, soporte.id]);
+          setSubidas(lista => lista.filter(s => s.clave !== subida.clave));
+        })
+        .catch((fallo: unknown) => {
+          const mensaje = fallo instanceof Error ? fallo.message : 'No se pudo cargar el archivo. Oprime «Reintentar».';
+          setSubidas(lista => lista.map((s): Subida => (s.clave === subida.clave ? { ...s, estado: 'error', error: mensaje } : s)));
+        })
+        .finally(() => enviando.current.delete(subida.clave));
+    }
+  }, [subidas, enLinea, agregarSoporte, corte]);
 
-  // Sin señal, los archivos esperan en cola y siguen solos al volver la conexión (#8.3).
-  useEffect(() => {
-    setSubidas(lista => lista.map((s): Subida => {
-      if (!enLinea && (s.estado === 'uploading' || s.estado === 'confirming')) return { ...s, estado: 'queued' };
-      if (enLinea && s.estado === 'queued') return { ...s, estado: 'uploading' };
-      return s;
-    }));
-  }, [enLinea]);
-
-  // «Confirmando carga…»: se asocia el archivo al corte y pasa a la lista de soportes.
-  const confirmando = subidas.find(s => s.estado === 'confirming')?.clave;
-  useEffect(() => {
-    if (!confirmando) return;
-    const t = window.setTimeout(() => {
-      const { subidas: lista, corte: vigente, usuario: autor, agregarSoporte: agregar } = actual.current;
-      const subida = lista.find(s => s.clave === confirmando);
-      if (!subida || subida.estado !== 'confirming') return;
-      try {
-        const soporte = agregar({ id: subida.clave, corte: vigente, archivo: subida.archivo, usuario: autor });
-        registrarUrlSoporte(soporte.id, subida.url);
-        setRecientes(ids => [...ids, soporte.id]);
-        setSubidas(items => items.filter(s => s.clave !== confirmando));
-      } catch (fallo) {
-        const mensaje = fallo instanceof Error ? fallo.message : 'No se pudo asociar el archivo al corte. Oprime «Reintentar».';
-        setSubidas(items => items.map((s): Subida => (s.clave === confirmando ? { ...s, estado: 'error', error: mensaje } : s)));
-      }
-    }, 700);
-    return () => window.clearTimeout(t);
-  }, [confirmando]);
-
-  // Aviso del navegador si se intenta salir con archivos sin confirmar (#8.2).
+  // Aviso del navegador si se intenta salir con archivos sin enviar (#8.2).
   const pendientes = subidas.some(s => s.estado !== 'error');
   useEffect(() => {
     if (!pendientes) return;
@@ -97,9 +75,6 @@ export function SoportesCorte({ corte }: { corte: CorteDemo }) {
     window.addEventListener('beforeunload', avisar);
     return () => window.removeEventListener('beforeunload', avisar);
   }, [pendientes]);
-
-  // Al salir de la pantalla se liberan los archivos que no alcanzaron a confirmarse.
-  useEffect(() => () => actual.current.subidas.forEach(s => URL.revokeObjectURL(s.url)), []);
 
   function recibir(archivos: File[]) {
     const conocidos = [
@@ -109,34 +84,34 @@ export function SoportesCorte({ corte }: { corte: CorteDemo }) {
     const nuevos: Subida[] = [];
     const avisos: string[] = [];
     for (const archivo of archivos) {
-      if (esDuplicado(conocidos, archivo)) { avisos.push(`«${archivo.name}» ya está adjunto a este corte.`); continue; }
+      const invalido = validarSoporte(archivo);
+      if (invalido) { avisos.push(`${invalido} No se cargó.`); continue; }
+      if (esDuplicado(conocidos, archivo)) { avisos.push(`«${archivo.name}» ya está adjunto a este corte. No se volvió a cargar.`); continue; }
       conocidos.push({ nombre: archivo.name, bytes: archivo.size });
-      nuevos.push({ clave: crypto.randomUUID(), archivo, url: URL.createObjectURL(archivo), estado: enLinea ? 'uploading' : 'queued', progreso: 0 });
+      nuevos.push({ clave: crypto.randomUUID(), archivo, estado: 'queued' });
     }
     setRepetidos(avisos);
     if (nuevos.length) setSubidas(lista => [...lista, ...nuevos]);
   }
 
   function cancelar(clave: string) {
-    const subida = subidas.find(s => s.clave === clave);
-    if (subida) URL.revokeObjectURL(subida.url);
-    setSubidas(lista => lista.filter(s => s.clave !== clave));
+    setSubidas(lista => lista.filter(s => s.clave !== clave || s.estado === 'uploading'));
   }
 
   function reintentar(clave: string) {
-    setSubidas(lista => lista.map((s): Subida => (s.clave === clave ? { ...s, estado: enLinea ? 'uploading' : 'queued', progreso: 0, error: undefined } : s)));
+    setSubidas(lista => lista.map((s): Subida => (s.clave === clave ? { ...s, estado: 'queued', error: undefined } : s)));
   }
 
-  function quitar(soporte: SoporteDemo) {
+  function quitar(soporte: Soporte) {
     const mostrar = () => setOcultos(ids => ids.filter(id => id !== soporte.id));
     setOcultos(ids => [...ids, soporte.id]);
     titulo.current?.focus();
     toast.showUndo({
       message: `«${soporte.nombre}» se retiró del Corte #${corte.numero}.`,
       onCommit: () => {
-        try { retirarSoporte({ corte, soporteId: soporte.id, usuario }); }
-        catch (fallo) { toast.show({ message: fallo instanceof Error ? fallo.message : 'No se pudo retirar el soporte. Intenta de nuevo.' }); }
-        mostrar();
+        retirarSoporte(corte, soporte.id)
+          .catch((fallo: unknown) => toast.show({ message: fallo instanceof Error ? fallo.message : 'No se pudo retirar el soporte. Intenta de nuevo.' }))
+          .finally(mostrar);
       },
       onUndo: mostrar,
     });
@@ -169,7 +144,7 @@ export function SoportesCorte({ corte }: { corte: CorteDemo }) {
       {puedeModificar && (
         <FileUpload label="Agregar fotografías o PDF" onFiles={recibir}>
           {subidas.length > 0 ? subidas.map(s => (
-            <UploadItem key={s.clave} name={s.archivo.name} sizeBytes={s.archivo.size} status={s.estado} progress={s.progreso}
+            <UploadItem key={s.clave} name={s.archivo.name} sizeBytes={s.archivo.size} status={s.estado}
               errorMessage={s.error} onCancel={() => cancelar(s.clave)} onRetry={() => reintentar(s.clave)} />
           )) : undefined}
         </FileUpload>
@@ -179,7 +154,7 @@ export function SoportesCorte({ corte }: { corte: CorteDemo }) {
           {repetidos.map(aviso => (
             <li key={aviso} className="flex items-start gap-gutter-xs text-body-sm text-warning">
               <CircleAlert aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0" />
-              <span>{aviso} No se volvió a cargar.</span>
+              <span>{aviso}</span>
             </li>
           ))}
         </ul>
@@ -191,25 +166,23 @@ export function SoportesCorte({ corte }: { corte: CorteDemo }) {
 }
 
 function ItemSoporte({ soporte, reciente, puedeQuitar, onVer, onQuitar }: {
-  soporte: SoporteDemo; reciente: boolean; puedeQuitar: boolean; onVer: () => void; onQuitar: () => void;
+  soporte: Soporte; reciente: boolean; puedeQuitar: boolean; onVer: () => void; onQuitar: () => void;
 }) {
-  const url = urlSoporte(soporte);
   const foto = tipoSoporte(soporte) === 'foto';
   const Icono = foto ? ImageIcon : FileText;
   return (
     <li className="sf-container flex flex-col gap-gutter-sm rounded-md border border-outline-variant p-3 tablet:flex-row tablet:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-gutter-sm">
-        {foto && url
-          ? <img src={url} alt="" className="h-12 w-12 shrink-0 rounded border border-outline-variant object-cover" />
-          : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-outline-variant"><Icono aria-hidden="true" className="h-5 w-5 text-on-surface-muted" /></span>}
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-outline-variant"><Icono aria-hidden="true" className="h-5 w-5 text-on-surface-muted" /></span>
         <div className="min-w-0">
           <p className="break-words text-title-md">{soporte.nombre}</p>
           <p className="text-body-sm tabular-nums text-on-surface-muted">
             {foto ? 'Fotografía' : 'PDF'} · {formatoTamano(soporte.bytes)} · {soporte.subidoPor} · {formatoFechaHora(new Date(soporte.fecha))}
+            {soporte.version != null && ` · versión ${soporte.version}`}
           </p>
           {reciente && (
             <p role="status" className="flex items-center gap-gutter-xs text-body-sm text-success">
-              <CircleCheck aria-hidden="true" className="h-4 w-4 shrink-0" />Archivo cargado
+              <CircleCheck aria-hidden="true" className="h-4 w-4 shrink-0" />Archivo guardado en el servidor
             </p>
           )}
         </div>
@@ -222,19 +195,28 @@ function ItemSoporte({ soporte, reciente, puedeQuitar, onVer, onQuitar }: {
   );
 }
 
-function descargar(url: string, nombre: string) {
-  const enlace = document.createElement('a');
-  enlace.href = url;
-  enlace.download = nombre;
-  enlace.click();
-}
-
-/** Visor lateral desde 1024 px y de pantalla completa en móvil (#7.2). Al cerrar, el foco vuelve a «Ver». */
-function VisorSoporte({ soporte, onClose }: { soporte: SoporteDemo | null; onClose: () => void }) {
+/**
+ * Visor lateral desde 1024 px y de pantalla completa en móvil (#7.2). Al cerrar, el foco vuelve a «Ver».
+ * El archivo se descarga con la sesión del usuario: los soportes no tienen enlaces públicos.
+ */
+function VisorSoporte({ soporte, onClose }: { soporte: Soporte | null; onClose: () => void }) {
   const ultimo = useRef(soporte);
   if (soporte) ultimo.current = soporte;
   const s = soporte ?? ultimo.current;
-  const url = s ? urlSoporte(s) : undefined;
+  const [url, setUrl] = useState<string>();
+  const [error, setError] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  useEffect(() => {
+    if (!soporte) return;
+    let vigente = true;
+    let creada: string | undefined;
+    setUrl(undefined);
+    setError('');
+    descargar(soporte.ruta)
+      .then(({ blob }) => { if (!vigente) return; creada = URL.createObjectURL(blob); setUrl(creada); })
+      .catch((e: unknown) => { if (vigente) setError(e instanceof Error ? e.message : 'No se pudo abrir el archivo.'); });
+    return () => { vigente = false; if (creada) URL.revokeObjectURL(creada); };
+  }, [soporte]);
   return (
     <Drawer
       open={soporte != null}
@@ -242,20 +224,16 @@ function VisorSoporte({ soporte, onClose }: { soporte: SoporteDemo | null; onClo
       title={s?.nombre ?? ''}
       meta={s && <span className="tabular-nums">Cargado por {s.subidoPor} ({s.rol}) el {formatoFechaHora(new Date(s.fecha))} · {formatoTamano(s.bytes)}</span>}
       footer={s && <>
-        {url && <Button variant="secondary" icon={<Download className="h-4 w-4" />} onClick={() => descargar(url, s.nombre)}>Descargar</Button>}
+        <Button variant="secondary" icon={<Download className="h-4 w-4" />} loading={guardando} loadingText="Descargando…"
+          onClick={() => { setGuardando(true); guardarDescarga(s.ruta, s.nombre).catch((e: unknown) => setError(e instanceof Error ? e.message : 'No se pudo descargar.')).finally(() => setGuardando(false)); }}>Descargar</Button>
         <Button onClick={onClose}>Cerrar visor</Button>
       </>}
     >
-      {s && (url ? (
-        tipoSoporte(s) === 'foto'
+      {s && (error ? <Banner tone="error" title="No se pudo abrir el archivo">{error}</Banner>
+        : !url ? <p role="status" className="text-body-md text-on-surface-muted">Abriendo el archivo…</p>
+        : tipoSoporte(s) === 'foto'
           ? <img src={url} alt={`Fotografía del corte: ${s.nombre}`} className="mx-auto max-w-full rounded-md border border-outline-variant" />
-          : <iframe title={`Documento del corte: ${s.nombre}`} src={url} className="h-[70vh] w-full rounded-md border border-outline-variant" />
-      ) : (
-        <Banner tone="info" title="Vista previa no disponible">
-          Este archivo se cargó antes de recargar la demostración. El prototipo conserva sus datos, pero no el archivo.
-          Vuelve a seleccionarlo si necesitas verlo.
-        </Banner>
-      ))}
+          : <iframe title={`Documento del corte: ${s.nombre}`} src={url} className="h-[70vh] w-full rounded-md border border-outline-variant" />)}
     </Drawer>
   );
 }

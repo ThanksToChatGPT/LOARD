@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import {
   Banner, Button, Dialog, FilterChips, IconButton, PageHeader, ProgressBar, Select, StatusBadge, TextArea, TextField, useToast,
 } from '@/components';
-import { useAuthDemo, type UsuarioDemo } from '@/features/acceso/AuthDemo';
+import { useAuth, type Usuario } from '@/features/acceso/Auth';
 import { CARPETAS_DOSSIER } from '@/lib/constantes';
 import { ESTADOS_REQUISITO, type EstadoRequisito } from '@/lib/estados';
 import { plural } from '@/lib/formato';
@@ -15,7 +15,8 @@ import { PestanasDossier } from './DossierLayout';
 import {
   avanceCarpeta, documentosVigentes, itemsActivos, puedeCargar, puedeEstructurar, puedeRevisar, validarItem, type ItemChecklist,
 } from './modelo';
-import type { CargaSimulada } from './useCargasSimuladas';
+import type { Carga } from './useCargas';
+import { useProyecto } from '@/lib/api/Proyecto';
 
 /** Requisito que se está creando (solo carpeta) o editando (con `item`). */
 interface Edicion { carpeta: number; item?: ItemChecklist }
@@ -24,7 +25,7 @@ const SIN_SENAL = 'Necesitas conexión para cambiar la checklist.';
 const idCarpeta = (numero: number) => `carpeta-${numero}`;
 
 /** Texto del botón de cada requisito: nombra la tarea que le corresponde al perfil. */
-function accionDe(item: ItemChecklist, usuario: UsuarioDemo | null): string {
+function accionDe(item: ItemChecklist, usuario: Usuario | null): string {
   if (puedeRevisar(usuario) && item.estado === 'Archivo Cargado') return 'Revisar soporte';
   if (puedeCargar(usuario) && item.estado === 'Pendiente') return 'Cargar soporte';
   if (puedeCargar(usuario) && item.estado === 'Observado') return 'Reemplazar soporte';
@@ -32,15 +33,11 @@ function accionDe(item: ItemChecklist, usuario: UsuarioDemo | null): string {
 }
 
 /** Carga en curso de un requisito. Se ve en la lista aunque su panel esté cerrado (#8.3). */
-function AvisoCarga({ carga }: { carga: CargaSimulada }) {
+function AvisoCarga({ carga }: { carga: Carga }) {
   const nombre = `«${carga.archivo.name}»`;
   if (carga.estado === 'error') return <p className="break-words text-body-sm text-error">No se pudo cargar {nombre}. Abre el requisito para reintentar.</p>;
   if (carga.estado === 'queued') return <p className="break-words text-body-sm text-warning">{nombre} espera la señal. Se subirá solo al recuperar la conexión.</p>;
-  return (
-    <p className="break-words text-body-sm tabular-nums text-info">
-      {carga.estado === 'confirming' ? `Confirmando la carga de ${nombre}…` : `Cargando ${nombre}… ${Math.round(carga.progreso)}%`}
-    </p>
-  );
+  return <p className="break-words text-body-sm text-info">Cargando {nombre} en el servidor…</p>;
 }
 
 /**
@@ -48,9 +45,10 @@ function AvisoCarga({ carga }: { carga: CargaSimulada }) {
  * Calidad arma la estructura (agregar, editar, retirar). El Residente y Calidad cargan los soportes.
  */
 export function ChecklistDossier() {
-  const { usuario } = useAuthDemo();
-  const { dossier, error } = useDossier();
+  const { usuario } = useAuth();
+  const { dossier, error, cargando } = useDossier();
   const { cargas } = useCargasDossier();
+  const { proyecto } = useProyecto();
   const [filtro, setFiltro] = useState<EstadoRequisito | null>(null);
   const [abiertoId, setAbiertoId] = useState<string | null>(null);
   const [edicion, setEdicion] = useState<Edicion | null>(null);
@@ -64,9 +62,10 @@ export function ChecklistDossier() {
     <div className="grid-page gap-y-gutter-lg">
       <PestanasDossier />
       <PageHeader className="col-span-full" title="Checklist del dossier"
-        description="Requisitos de las 6 carpetas contractuales del Contrato CW-118."
+        description={`Requisitos de las 6 carpetas contractuales de ${proyecto ? `${proyecto.codigo} · ${proyecto.nombre}` : 'tu proyecto'}.`}
         meta={`${plural(total.total, 'requisito', 'requisitos')} · ${total.porcentaje}% validado`} />
       {error && <div className="col-span-full"><Banner tone="error" title="No se pudo abrir el dossier">{error}</Banner></div>}
+      {cargando && <p role="status" className="col-span-full text-body-md text-on-surface-muted">Consultando la checklist del proyecto…</p>}
 
       <FilterChips className="col-span-full" size="field" label="Filtrar requisitos por estado" value={filtro}
         onChange={valor => setFiltro(ESTADOS_REQUISITO.find(estado => estado === valor) ?? null)}
@@ -145,15 +144,14 @@ export function ChecklistDossier() {
 
 /** HU-M05 · Agregar o editar un requisito. El nuevo arranca en Pendiente. */
 function DialogoItem({ edicion, onClose }: { edicion: Edicion | null; onClose: () => void }) {
-  const { usuario } = useAuthDemo();
   const { dossier, agregar, editar } = useDossier();
+  const [guardando, setGuardando] = useState(false);
   const { enLinea } = useSst();
   const toast = useToast();
   const formId = useId();
   const ultima = useRef(edicion);
   if (edicion) ultima.current = edicion;
   const e = edicion ?? ultima.current;
-  const [id, setId] = useState('');
   const [nombre, setNombre] = useState('');
   const [detalle, setDetalle] = useState('');
   const [codigo, setCodigo] = useState('');
@@ -162,7 +160,6 @@ function DialogoItem({ edicion, onClose }: { edicion: Edicion | null; onClose: (
 
   useEffect(() => {
     if (!edicion) return;
-    setId(crypto.randomUUID());
     setNombre(edicion.item?.nombre ?? '');
     setDetalle(edicion.item?.detalle ?? '');
     setCodigo(edicion.item?.documentoCodigo ?? '');
@@ -173,20 +170,23 @@ function DialogoItem({ edicion, onClose }: { edicion: Edicion | null; onClose: (
   const cambio = nombre !== (e?.item?.nombre ?? '') || detalle !== (e?.item?.detalle ?? '') || codigo !== (e?.item?.documentoCodigo ?? '');
   const documentos = documentosVigentes(dossier.documentos).sort((a, b) => a.codigo.localeCompare(b.codigo, 'es'));
 
-  function guardar() {
-    if (!e || !enLinea) return;
+  async function guardar() {
+    if (!e || !enLinea || guardando) return;
     const datos = { nombre, detalle, documentoCodigo: codigo || undefined };
     const invalido = validarItem(dossier, { ...datos, carpeta: e.carpeta }, e.item?.id);
     setErrorNombre(invalido ?? '');
     setError('');
     if (invalido) return;
+    setGuardando(true);
     try {
-      if (e.item) editar({ itemId: e.item.id, usuario, ...datos });
-      else agregar({ id, carpeta: e.carpeta, usuario, ...datos });
+      if (e.item) await editar(e.item.id, datos);
+      else await agregar({ carpeta: e.carpeta, ...datos });
       toast.show({ message: e.item ? 'Requisito actualizado.' : `Requisito agregado a la Carpeta ${e.carpeta} en estado ${ESTADOS_REQUISITO[0]}.` });
       onClose();
     } catch (fallo) {
       setError(fallo instanceof Error ? fallo.message : 'No se pudo guardar el requisito. Intenta de nuevo.');
+    } finally {
+      setGuardando(false);
     }
   }
 
@@ -200,11 +200,11 @@ function DialogoItem({ edicion, onClose }: { edicion: Edicion | null; onClose: (
       footer={(
         <>
           <Button variant="secondary" className="self-start" onClick={onClose}>Cancelar</Button>
-          <Button type="submit" form={formId} blocked={!enLinea} blockedReason={SIN_SENAL}>{e?.item ? 'Guardar cambios' : 'Agregar requisito'}</Button>
+          <Button type="submit" form={formId} loading={guardando} loadingText="Guardando…" blocked={!enLinea} blockedReason={SIN_SENAL}>{e?.item ? 'Guardar cambios' : 'Agregar requisito'}</Button>
         </>
       )}
     >
-      <form id={formId} noValidate className="flex flex-col gap-gutter-md" onSubmit={event => { event.preventDefault(); guardar(); }}>
+      <form id={formId} noValidate className="flex flex-col gap-gutter-md" onSubmit={event => { event.preventDefault(); void guardar(); }}>
         {error && <Banner tone="error">{error}</Banner>}
         <TextField label="Nombre del requisito" required maxLength={120} value={nombre} error={errorNombre}
           hint="Por ejemplo: Certificados de calibración de equipos." onChange={event => setNombre(event.target.value)} />
@@ -220,8 +220,8 @@ function DialogoItem({ edicion, onClose }: { edicion: Edicion | null; onClose: (
 
 /** HU-M05 · Confirmación antes de retirar un requisito. El foco inicial queda en «Cancelar». */
 function DialogoRetiro({ item, onClose }: { item: ItemChecklist | null; onClose: () => void }) {
-  const { usuario } = useAuthDemo();
   const { retirar } = useDossier();
+  const [retirando, setRetirando] = useState(false);
   const { cancelar } = useCargasDossier();
   const { enLinea } = useSst();
   const toast = useToast();
@@ -231,10 +231,11 @@ function DialogoRetiro({ item, onClose }: { item: ItemChecklist | null; onClose:
   const [error, setError] = useState('');
   useEffect(() => { if (item) setError(''); }, [item]);
 
-  function confirmar() {
-    if (!i || !enLinea) return;
+  async function confirmar() {
+    if (!i || !enLinea || retirando) return;
+    setRetirando(true);
     try {
-      retirar({ itemId: i.id, usuario });
+      await retirar(i.id);
       cancelar(i.id); // un archivo en carga ya no tiene requisito al que asociarse
       // La fila desaparece: el foco pasa al título de su carpeta.
       document.getElementById(idCarpeta(i.carpeta))?.focus();
@@ -242,6 +243,8 @@ function DialogoRetiro({ item, onClose }: { item: ItemChecklist | null; onClose:
       onClose();
     } catch (fallo) {
       setError(fallo instanceof Error ? fallo.message : 'No se pudo retirar el requisito. Intenta de nuevo.');
+    } finally {
+      setRetirando(false);
     }
   }
 
@@ -256,7 +259,7 @@ function DialogoRetiro({ item, onClose }: { item: ItemChecklist | null; onClose:
       footer={(
         <>
           <Button variant="secondary" className="self-start" data-autofocus onClick={onClose}>Cancelar</Button>
-          <Button variant="warning" blocked={!enLinea} blockedReason={SIN_SENAL} onClick={confirmar}>Retirar requisito</Button>
+          <Button variant="warning" loading={retirando} loadingText="Retirando…" blocked={!enLinea} blockedReason={SIN_SENAL} onClick={() => void confirmar()}>Retirar requisito</Button>
         </>
       )}
     >

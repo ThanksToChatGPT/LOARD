@@ -64,7 +64,7 @@ export function FichaTrabajador() {
           title={t.nombre}
           description={
             <span className="tabular-nums">
-              C.C. {formatoCedula(t.cedula)} · {t.cargo} · {t.frente}
+              {[`C.C. ${formatoCedula(t.cedula)}`, t.cargo, t.frente].filter(Boolean).join(' · ')}
             </span>
           }
           actions={

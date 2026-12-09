@@ -2,21 +2,21 @@ import { RotateCcw, ShieldCheck } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Banner, Button, Dialog, useToast } from '@/components';
-import { useAuthDemo } from '@/features/acceso/AuthDemo';
+import { useAuth } from '@/features/acceso/Auth';
 import { formatoFechaHora } from '@/lib/formato';
 import { useSst } from '@/lib/sst/SstContext';
-import { useCortesDemo } from './CortesDemoContext';
+import { useCortes } from './CortesContext';
 import { DialogoObservacion } from './DialogoObservacion';
-import { CAUSAS_DEVOLUCION, type CorteDemo, type DecisionCorte } from './modeloDemo';
+import { CAUSAS_DEVOLUCION, type Corte, type DecisionCorte } from './modelo';
 import { soportesActivos } from './soportes';
 
 /**
  * HU-M04 · Barra de revisión del Director de Proyectos.
  * Fija al pie mientras recorre cantidades y soportes. Solo aparece en cortes en revisión.
  */
-export function RevisionCorte({ corte, onDecidido }: { corte: CorteDemo; onDecidido?: () => void }) {
-  const { usuario } = useAuthDemo();
-  const { revisar, soportes } = useCortesDemo();
+export function RevisionCorte({ corte, onDecidido }: { corte: Corte; onDecidido?: () => void }) {
+  const { usuario } = useAuth();
+  const { revisar, soportes } = useCortes();
   const { enLinea } = useSst();
   const toast = useToast();
   const motivoId = useId();
@@ -38,9 +38,8 @@ export function RevisionCorte({ corte, onDecidido }: { corte: CorteDemo; onDecid
     if (enviando || bloqueo) return;
     setEnviando(true);
     setError('');
-    await new Promise(resolve => window.setTimeout(resolve, 350));
     try {
-      const revisado = revisar({ corte, usuario, decision, observacion, versionEsperada: vista });
+      const revisado = await revisar({ corte, decision, observacion, versionEsperada: vista });
       setVista(revisado.versiones[0].version);
       setDialogo(null);
       onDecidido?.();
@@ -118,12 +117,12 @@ export function RevisionCorte({ corte, onDecidido }: { corte: CorteDemo; onDecid
 }
 
 /** Aviso del corte devuelto: lo ven todos los perfiles; solo el residente autor puede corregirlo. */
-export function AvisoDevolucion({ corte }: { corte: CorteDemo }) {
-  const { usuario } = useAuthDemo();
+export function AvisoDevolucion({ corte }: { corte: Corte }) {
+  const { usuario } = useAuth();
   const navigate = useNavigate();
   const actual = corte.versiones[0];
   if (actual.estado !== 'Devuelto con Observaciones') return null;
-  const esAutor = usuario?.rol === 'residente' && usuario.correo === corte.autorCorreo;
+  const esAutor = usuario?.rol === 'residente' && corte.puedeEditar;
   return (
     <Banner tone="warning" title={`Devuelto con observaciones por ${actual.autor}`}
       actions={esAutor && <Button onClick={() => navigate(`/cortes/${corte.id}/editar`)}>Corregir corte</Button>}>

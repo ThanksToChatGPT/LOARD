@@ -8,6 +8,7 @@ export const TIPOS_CURSO = [
   'Espacios confinados',
   'Primeros auxilios',
   'Manejo de sustancias químicas',
+  'Inducción',
 ] as const;
 export type TipoCurso = (typeof TIPOS_CURSO)[number];
 
@@ -25,8 +26,10 @@ export interface Trabajador {
 export interface Certificado {
   nombre: string;
   bytes: number;
-  /** URL local del archivo recién cargado, para el visor. Los de ejemplo no la tienen. */
+  /** URL local del archivo recién cargado, para el visor. */
   url?: string;
+  /** Ruta autenticada de la API para descargar el certificado guardado. */
+  ruta?: string;
   tipoMime?: string;
 }
 

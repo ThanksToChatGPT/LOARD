@@ -214,7 +214,7 @@ export function Muestra() {
         role: 'Sistema de diseño',
         actions: (
           <>
-            <IconButton label="Volver al prototipo" onClick={() => navegar('/')}>
+            <IconButton label="Volver a la aplicación" onClick={() => navegar('/')}>
               <ArrowLeft aria-hidden="true" className="h-5 w-5" />
             </IconButton>
             <IconButton label="Alertas, 2 pendientes" badge={2}>
@@ -252,7 +252,7 @@ export function Muestra() {
     >
       <div className="grid-page mb-section">
         <div className="col-span-full">
-          <Volver to="/">Volver al prototipo</Volver>
+          <Volver to="/">Volver a la aplicación</Volver>
         </div>
         <PageHeader
           className="col-span-full"
@@ -266,7 +266,7 @@ export function Muestra() {
           }
         />
         <Banner tone="info" title="Vista general de la estética de la app" className="col-span-full">
-          Esta página reúne los colores, la tipografía y los componentes con los que está construido el prototipo.
+          Esta página reúne los colores, la tipografía y los componentes con los que está construida la aplicación.
           Los mismos botones, campos, tablas, avisos y paneles se repiten en todas las pantallas de los módulos; aquí
           se ven aislados, con sus variantes y estados, usando textos de relleno.
         </Banner>

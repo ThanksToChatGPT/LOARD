@@ -2,13 +2,12 @@ import { CircleAlert, FileCheck2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Banner, Button, FileUpload, FormLayout, PageHeader, Select, TextArea, TextField, UploadItem, useToast } from '@/components';
-import { useAuthDemo } from '@/features/acceso/AuthDemo';
 import { Volver } from '@/features/sst/componentes';
 import { CARPETAS_DOSSIER, OBSERVACION_MIN_CARACTERES } from '@/lib/constantes';
 import { useSst } from '@/lib/sst/SstContext';
 import { useDossier } from './DossierContext';
 import { PDF_AYUDA, documentosVigentes, normalizarCodigo, validarDocumento, validarPdf, type ErroresDocumento } from './modelo';
-import { useCargasSimuladas } from './useCargasSimuladas';
+import { useCargas } from './useCargas';
 
 const LISTA = '/dossier/documentos';
 const CAMPOS = ['codigo', 'nombre', 'version', 'carpeta', 'nota'] as const;
@@ -18,7 +17,6 @@ const CAMPOS = ['codigo', 'nombre', 'version', 'carpeta', 'nota'] as const;
  * Si el código ya existe se publica como versión nueva: la anterior pasa al historial.
  */
 export function PublicarDocumento() {
-  const { usuario } = useAuthDemo();
   const { dossier, publicar } = useDossier();
   const { enLinea } = useSst();
   const [params] = useSearchParams();
@@ -27,7 +25,6 @@ export function PublicarDocumento() {
   const vigentes = documentosVigentes(dossier.documentos);
   // «Nueva versión» desde la lista llega con el código: se proponen sus datos y la versión siguiente.
   const [base] = useState(() => vigentes.find(d => d.codigo === normalizarCodigo(params.get('codigo') ?? '')));
-  const [id] = useState(() => crypto.randomUUID());
   const [codigo, setCodigo] = useState(base?.codigo ?? '');
   const [nombre, setNombre] = useState(base?.nombre ?? '');
   const [version, setVersion] = useState(base ? String(base.version + 1) : '1');
@@ -36,7 +33,7 @@ export function PublicarDocumento() {
   const [errores, setErrores] = useState<ErroresDocumento>({});
   const [general, setGeneral] = useState('');
   const [publicando, setPublicando] = useState(false);
-  const { cargas, iniciar, cancelar, reintentar } = useCargasSimuladas({ enLinea, conservar: true });
+  const { cargas, iniciar, cancelar, reintentar } = useCargas({ enLinea, conservar: true });
   const carga = cargas.at(0);
 
   const vigente = vigentes.find(d => d.codigo === normalizarCodigo(codigo));
@@ -75,10 +72,10 @@ export function PublicarDocumento() {
     const primero = CAMPOS.find(campo => e[campo]);
     if (primero) { document.getElementById(`doc-${primero}`)?.focus(); return; }
     if (e.archivo) return;
+    if (!datos.archivo) return;
     setPublicando(true);
-    await new Promise(resolve => window.setTimeout(resolve, 400));
     try {
-      const publicado = publicar({ id, usuario, ...datos });
+      const publicado = await publicar({ ...datos, archivo: datos.archivo });
       toast.show({ message: vigente
         ? `${publicado.codigo} versión ${publicado.version} publicada. La versión ${vigente.version} quedó en el historial.`
         : `${publicado.codigo} versión ${publicado.version} publicada como documento vigente.` });
@@ -131,7 +128,7 @@ export function PublicarDocumento() {
       <section className="card flex flex-col gap-gutter-sm p-gutter-md" onChangeCapture={() => ponerError('archivo')} onDropCapture={() => ponerError('archivo')}>
         <FileUpload label="Archivo PDF del documento" hint={PDF_AYUDA} multiple={false} onFiles={recibir}>
           {carga && (
-            <UploadItem name={carga.archivo.name} sizeBytes={carga.archivo.size} status={carga.estado} progress={carga.progreso}
+            <UploadItem name={carga.archivo.name} sizeBytes={carga.archivo.size} status={carga.estado}
               errorMessage={carga.error} onCancel={() => cancelar()} onRetry={() => reintentar('documento')} />
           )}
         </FileUpload>

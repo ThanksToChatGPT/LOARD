@@ -1,13 +1,14 @@
 import { FilePlus2, History } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
   Badge, Banner, Button, Drawer, FilterChips, PageHeader, ResponsiveTable, SearchField, Select, StatusBadge, type TableColumn,
 } from '@/components';
-import { useAuthDemo } from '@/features/acceso/AuthDemo';
+import { useAuth } from '@/features/acceso/Auth';
 import { CARPETAS_DOSSIER } from '@/lib/constantes';
 import { ESTADOS_REQUISITO } from '@/lib/estados';
 import { formatoFecha, formatoFechaHora, plural } from '@/lib/formato';
+import { guardarDescarga } from '@/lib/api/cliente';
 import { useDossier } from './DossierContext';
 import { PestanasDossier } from './DossierLayout';
 import { buscarDocumentos, documentosVigentes, formatoTamano, puedeEstructurar, versionesDe, type FilaDocumento } from './modelo';
@@ -21,8 +22,10 @@ const APILADO = 'flex flex-col items-end text-right tablet:items-start tablet:te
  * Las versiones obsoletas solo se consultan en el historial de cada documento (HU-M05).
  */
 export function DocumentosSig() {
-  const { usuario } = useAuthDemo();
-  const { dossier, error } = useDossier();
+  const { usuario } = useAuth();
+  const { dossier, error, cargando, cargarVersiones } = useDossier();
+  const [errorHistorial, setErrorHistorial] = useState('');
+  const [descargando, setDescargando] = useState<string | null>(null);
   const navigate = useNavigate();
   // Búsqueda y filtros en la URL: se conservan al volver de «Publicar documento».
   const [params, setParams] = useSearchParams();
@@ -38,6 +41,20 @@ export function DocumentosSig() {
   const total = documentosVigentes(dossier.documentos).length;
   const estructura = puedeEstructurar(usuario);
   const versiones = versionesDe(dossier.documentos, ultimoHistorial.current ?? '');
+
+  // Calidad ve las versiones obsoletas; los demás perfiles solo la vigente (HU-M05, criterio 4).
+  const vigenteAbierto = documentosVigentes(dossier.documentos).find(d => d.codigo === historial);
+  const idVigente = vigenteAbierto?.id;
+  useEffect(() => {
+    setErrorHistorial('');
+    if (!idVigente || !estructura) return;
+    cargarVersiones(idVigente).catch((e: unknown) => setErrorHistorial(e instanceof Error ? e.message : 'No se pudo consultar el historial.'));
+  }, [idVigente, estructura, cargarVersiones]);
+
+  function descargarVersion(id: string, ruta: string, nombre: string) {
+    setDescargando(id);
+    guardarDescarga(ruta, nombre).catch((e: unknown) => setErrorHistorial(e instanceof Error ? e.message : 'No se pudo descargar el PDF.')).finally(() => setDescargando(null));
+  }
 
   const actualizar = (cambios: Record<string, string | null>) => {
     const siguiente = new URLSearchParams(params);
@@ -84,6 +101,7 @@ export function DocumentosSig() {
           <Button icon={<FilePlus2 aria-hidden="true" className="h-4 w-4" />} onClick={() => navigate('/dossier/documentos/publicar')}>Publicar documento</Button>
         )} />
       {error && <div className="col-span-full"><Banner tone="error" title="No se pudo abrir el dossier">{error}</Banner></div>}
+      {cargando && <p role="status" className="col-span-full text-body-md text-on-surface-muted">Consultando los documentos del SIG…</p>}
 
       <section className="card col-span-full flex flex-col gap-gutter-md p-gutter-md">
         <div className="flex flex-col gap-gutter-md tablet:flex-row">
@@ -110,7 +128,8 @@ export function DocumentosSig() {
       </section>
 
       <Drawer open={historial != null} onClose={() => setHistorial(null)} title={versiones[0] ? `${versiones[0].codigo} · ${versiones[0].nombre}` : ''}
-        meta="Historial de versiones. Solo la vigente se usa en obra.">
+        meta={estructura ? 'Historial de versiones. Solo la vigente se usa en obra.' : 'Versión vigente. Las versiones obsoletas solo las consulta Calidad.'}>
+        {errorHistorial && <Banner tone="error">{errorHistorial}</Banner>}
         <ol aria-label="Versiones del documento" className="flex flex-col gap-gutter-sm">
           {versiones.map(version => (
             <li key={version.id} className="flex flex-col gap-gutter-xs rounded-md border border-outline-variant p-3">
@@ -122,6 +141,10 @@ export function DocumentosSig() {
               <p className="break-words text-body-sm tabular-nums text-on-surface-muted">
                 {version.archivo.nombre} · {formatoTamano(version.archivo.bytes)} · Publicada por {version.publicadoPor} ({version.rol}) el {formatoFechaHora(new Date(version.fecha))}
               </p>
+              {(version.vigente || estructura) && (
+                <Button variant="ghost" size="field" className="self-start" loading={descargando === version.id} loadingText="Descargando…"
+                  onClick={() => descargarVersion(version.id, version.ruta, version.archivo.nombre)}>Descargar PDF</Button>
+              )}
             </li>
           ))}
         </ol>

@@ -1,5 +1,5 @@
 import { Save } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   Banner,
@@ -31,6 +31,13 @@ interface Subida {
 
 type Errores = Partial<Record<'tipo' | 'entidad' | 'expedicion' | 'vencimiento' | 'certificado', string>>;
 
+/** Mismas reglas del servidor: PDF, PNG o JPG de máximo 10 MB. */
+export function validarCertificado(archivo: File): string | null {
+  if (!/\.(pdf|png|jpe?g)$/i.test(archivo.name)) return `«${archivo.name}» no es PDF, PNG ni JPG. Adjunta el certificado en uno de esos formatos.`;
+  if (archivo.size > 10 * 1024 * 1024) return `«${archivo.name}» pesa más de 10 MB. Reduce el archivo o escanéalo de nuevo.`;
+  return null;
+}
+
 const esTipo = (v: string | null): v is TipoCurso => v != null && (TIPOS_CURSO as readonly string[]).includes(v);
 
 export function RegistrarCurso() {
@@ -52,33 +59,7 @@ export function RegistrarCurso() {
   const [subida, setSubida] = useState<Subida | null>(null);
   const [errores, setErrores] = useState<Errores>({});
   const [guardando, setGuardando] = useState(false);
-
-  // Carga simulada del certificado: avanza con señal, espera sin ella.
-  useEffect(() => {
-    if (!subida) return;
-    if (!enLinea && subida.estado === 'uploading') {
-      setSubida((s) => s && { ...s, estado: 'queued' });
-      return;
-    }
-    if (enLinea && subida.estado === 'queued') {
-      setSubida((s) => s && { ...s, estado: 'uploading' });
-      return;
-    }
-    if (subida.estado === 'uploading') {
-      const t = window.setTimeout(() => {
-        setSubida((s) => {
-          if (!s || s.estado !== 'uploading') return s;
-          const progreso = Math.min(100, s.progreso + 9 + Math.random() * 14);
-          return { ...s, progreso, estado: progreso >= 100 ? 'confirming' : 'uploading' };
-        });
-      }, 180);
-      return () => window.clearTimeout(t);
-    }
-    if (subida.estado === 'confirming') {
-      const t = window.setTimeout(() => setSubida((s) => s && { ...s, estado: 'done' }), 700);
-      return () => window.clearTimeout(t);
-    }
-  }, [subida, enLinea]);
+  const [errorServidor, setErrorServidor] = useState('');
 
   const impacto = useMemo(() => {
     if (!datos || !tipo || !vencimiento) return undefined;
@@ -139,19 +120,24 @@ export function RegistrarCurso() {
     if (e.certificado) return;
 
     setGuardando(true);
-    window.setTimeout(() => {
-      const curso = registrarCurso({
-        trabajadorId: t.id,
-        tipo: tipo as TipoCurso,
-        entidad: entidad.trim(),
-        expedicion,
-        vencimiento,
-        certificado: { nombre: subida!.archivo.name, bytes: subida!.archivo.size, url: subida!.url, tipoMime: subida!.archivo.type },
-        reemplazaA: anterior && motivo === 'correccion' ? anterior.id : undefined,
-      });
-      toast.show({ message: `Curso «${curso.tipo}» registrado para ${t.nombre}.` });
-      navigate(`/sst/${t.id}`);
-    }, 900);
+    setErrorServidor('');
+    // El certificado viaja al servidor junto con el curso; si la API lo rechaza, el formulario se conserva.
+    registrarCurso({
+      trabajadorId: t.id,
+      tipo: tipo as TipoCurso,
+      entidad: entidad.trim(),
+      expedicion,
+      vencimiento,
+      certificado: { nombre: subida!.archivo.name, bytes: subida!.archivo.size, url: subida!.url, tipoMime: subida!.archivo.type },
+      archivo: subida!.archivo,
+      reemplazaA: anterior && motivo === 'correccion' ? anterior.id : undefined,
+    })
+      .then((curso) => {
+        toast.show({ message: `Curso «${curso.tipo}» registrado para ${t.nombre}.` });
+        navigate(`/sst/${t.id}`);
+      })
+      .catch((error: unknown) => setErrorServidor(error instanceof Error ? error.message : 'No se pudo guardar el curso.'))
+      .finally(() => setGuardando(false));
   };
 
   const motivoBloqueo = !enLinea
@@ -168,7 +154,7 @@ export function RegistrarCurso() {
             <Volver to={`/sst/${t.id}`}>{t.nombre}</Volver>
             <PageHeader
               title={anterior ? `Renovar o corregir · ${anterior.tipo}` : 'Registrar curso normativo'}
-              description={`${t.nombre} · ${t.cargo}`}
+              description={[t.nombre, t.cargo].filter(Boolean).join(' · ')}
             />
           </div>
         }
@@ -191,6 +177,7 @@ export function RegistrarCurso() {
           </>
         }
       >
+        {errorServidor && <Banner tone="error" title="El servidor no guardó el curso">{errorServidor}</Banner>}
         {anterior ? (
           <Banner tone="info" title="El registro actual no se modifica">
             Se creará un registro nuevo de {anterior.tipo}. El que vence el {formatoFecha(anterior.vencimiento)} queda en el
@@ -272,7 +259,9 @@ export function RegistrarCurso() {
             size="field"
             onFiles={([archivo]) => {
               if (subida) URL.revokeObjectURL(subida.url);
-              setSubida({ archivo, url: URL.createObjectURL(archivo), estado: enLinea ? 'uploading' : 'queued', progreso: 0 });
+              const invalido = validarCertificado(archivo);
+              if (invalido) { setErrores((e) => ({ ...e, certificado: invalido })); return; }
+              setSubida({ archivo, url: URL.createObjectURL(archivo), estado: 'done', progreso: 100 });
               setErrores((e) => ({ ...e, certificado: undefined }));
             }}
           >
@@ -280,8 +269,8 @@ export function RegistrarCurso() {
               <UploadItem
                 name={subida.archivo.name}
                 sizeBytes={subida.archivo.size}
-                status={subida.estado}
-                progress={subida.progreso}
+                status={guardando ? 'uploading' : subida.estado}
+                progress={guardando ? undefined : subida.progreso}
                 size="field"
                 onCancel={() => {
                   URL.revokeObjectURL(subida.url);

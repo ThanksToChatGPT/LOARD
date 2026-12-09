@@ -1,12 +1,11 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { useToast } from '@/components';
-import { useAuthDemo } from '@/features/acceso/AuthDemo';
+import { useAuth } from '@/features/acceso/Auth';
 import { useSst } from '@/lib/sst/SstContext';
 import { useDossier } from './DossierContext';
-import { registrarArchivoSesion } from './modelo';
-import { useCargasSimuladas } from './useCargasSimuladas';
+import { useCargas } from './useCargas';
 
-type CargasApi = ReturnType<typeof useCargasSimuladas>;
+type CargasApi = ReturnType<typeof useCargas>;
 const Contexto = createContext<CargasApi | null>(null);
 
 /**
@@ -15,24 +14,22 @@ const Contexto = createContext<CargasApi | null>(null);
  * aunque se cierre el panel del requisito o se cambie de módulo (#8.3).
  */
 export function CargasDossierProvider({ children }: { children: ReactNode }) {
-  const { usuario } = useAuthDemo();
+  const { usuario } = useAuth();
   const { cargar } = useDossier();
   const { enLinea } = useSst();
   const toast = useToast();
-  const api = useCargasSimuladas({
+  const api = useCargas({
     enLinea,
-    alConfirmar: ({ clave, archivo }) => {
-      const soporteId = crypto.randomUUID();
-      const item = cargar({ itemId: clave, soporteId, archivo, usuario });
-      registrarArchivoSesion(soporteId, archivo);
+    alConfirmar: async ({ clave, archivo }) => {
+      const item = await cargar(clave, archivo);
       toast.show({ message: `Soporte cargado. «${item.nombre}» quedó en estado ${item.estado}.` });
     },
   });
 
   // Las cargas pertenecen a quien las inició: al cambiar de sesión se descartan.
   const { cancelar } = api;
-  const correo = usuario?.correo;
-  useEffect(() => cancelar(), [correo, cancelar]);
+  const cuenta = usuario?.id;
+  useEffect(() => cancelar(), [cuenta, cancelar]);
 
   return <Contexto.Provider value={api}>{children}</Contexto.Provider>;
 }

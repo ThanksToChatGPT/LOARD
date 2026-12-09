@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Banner, Button, DateField, Dialog, PageHeader, ProgressBar, Select, StatusBadge, TextField } from '@/components';
-import { useAuthDemo } from '@/features/acceso/AuthDemo';
+import { useAuth } from '@/features/acceso/Auth';
 import { CARPETAS_DOSSIER } from '@/lib/constantes';
 import { HOY_SST } from '@/lib/sst/fechas';
 import { useSst } from '@/lib/sst/SstContext';
@@ -9,12 +9,15 @@ import { useDossier } from './DossierContext';
 import { useCargasDossier } from './CargasDossier';
 import { DetalleItem } from './DetalleItem';
 import { PestanasDossier } from './DossierLayout';
-import { avanceCarpeta, itemsActivos } from './modelo';
-import { bloqueoEntrega, paqueteDossier, plazoDossier } from './entrega';
+import { avanceCarpeta, itemsActivos, validarActa } from './modelo';
+import { bloqueoEntrega, plazoDossier } from './entrega';
+import { useProyecto } from '@/lib/api/Proyecto';
 
 export function AvanceDossier() {
-  const { usuario } = useAuthDemo();
-  const { dossier, error, porValidar, aceptarActa } = useDossier();
+  const { usuario } = useAuth();
+  const { dossier, error, cargando, porValidar, aceptarActa, exportar: exportarZip } = useDossier();
+  const { proyecto } = useProyecto();
+  const [guardandoActa, setGuardandoActa] = useState(false);
   const { cargas } = useCargasDossier();
   const { enLinea } = useSst();
   const navigate = useNavigate();
@@ -36,25 +39,24 @@ export function AvanceDossier() {
     if (exportando || error || transicion || (definitivo && bloqueo)) return;
     setExportando(true); setAviso(''); setErrorExportar('');
     try {
-      const paquete = await paqueteDossier(dossier, definitivo);
-      const url = URL.createObjectURL(new Blob([new Uint8Array(paquete.bytes)], { type: 'application/zip' }));
-      const a = document.createElement('a'); a.href = url; a.download = paquete.nombre;
-      document.body.append(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      setAviso(`Descarga preparada: ${paquete.nombre}. Incluye las seis carpetas, el resumen y la trazabilidad.`);
+      await exportarZip(definitivo);
+      setAviso(definitivo
+        ? 'Descarga lista: dossier validado con las seis carpetas, los soportes PDF y el resumen. La exportación quedó en la bitácora.'
+        : 'Descarga lista: borrador parcial marcado como incompleto, con los soportes cargados hasta hoy.');
     } catch (e) { setErrorExportar(e instanceof Error ? e.message : 'No se pudo generar el ZIP. Intenta de nuevo.'); }
     finally { setExportando(false); }
   }
   return <div className="grid-page gap-y-gutter-lg">
     <PestanasDossier />
-    <PageHeader className="col-span-full" title="Avance y entrega del dossier" description="Control de las seis carpetas contractuales · Contrato CW-118" meta="HU-M08 · Datos de demostración del 17/11/2026" />
+    <PageHeader className="col-span-full" title="Avance y entrega del dossier" description={`Control de las seis carpetas contractuales · ${proyecto ? `${proyecto.codigo} · ${proyecto.nombre}` : 'tu proyecto'}`} meta={`HU-M08 · Fecha de hoy: ${HOY_SST}`} />
     {error && <div className="col-span-full"><Banner tone="error">{error}</Banner></div>}
+    {cargando && <p role="status" className="col-span-full text-body-md text-on-surface-muted">Consultando el avance del dossier…</p>}
     <section className="card col-span-full flex flex-col gap-gutter-md p-gutter-lg">
       <div className="flex flex-wrap items-center justify-between gap-gutter-md"><div><h2 className="text-headline-sm">Plazo contractual · 10 días calendario</h2>
         <p className="text-body-md">{dossier.acta ? `${dossier.acta.numero} · Aceptada el ${dossier.acta.aceptada}` : 'Sin acta de facturación aceptada. Calidad debe registrar la referencia y la fecha.'}</p></div>
         {usuario?.rol === 'calidad' && <Button variant="secondary" onClick={() => { setNumero(dossier.acta?.numero ?? ''); setAceptada(dossier.acta?.aceptada ?? ''); setErrorActa(''); setEditando(true); }}>{dossier.acta ? 'Editar aceptación del acta' : 'Registrar acta aceptada'}</Button>}
       </div>
       {plazo && <Banner tone={plazo.vencido ? 'error' : plazo.dias <= 3 ? 'warning' : 'info'} title={plazo.vencido ? `Plazo vencido hace ${-plazo.dias} ${plazo.dias === -1 ? 'día' : 'días'}` : plazo.dias === 0 ? 'El plazo vence hoy' : `${plazo.dias} ${plazo.dias === 1 ? 'día restante' : 'días restantes'}`}>Fecha límite: {plazo.limite}. Se cuentan fines de semana y festivos. {plazo.vencido && 'Completa y entrega el dossier; el vencimiento se mantiene visible.'}</Banner>}
-      {dossier.acta && <p className="text-body-sm text-on-surface-muted">Aceptación registrada por {dossier.acta.registradoPor}. Este dato de ejemplo se conserva en el navegador.</p>}
     </section>
     <section className="card col-span-full flex flex-col gap-gutter-md p-gutter-lg">
       <h2 className="text-headline-sm">{total.porcentaje}% validado</h2>
@@ -78,7 +80,7 @@ export function AvanceDossier() {
     </section>
     <section className="card col-span-full flex flex-col gap-gutter-md p-gutter-lg">
       <h2 className="text-headline-sm">Paquete de entrega</h2>
-      <Banner tone="info">ZIP de demostración. Incluye los PDF seleccionados durante esta sesión. Los soportes ficticios o cuyo original no esté disponible se identifican con una ficha .txt. El resumen indica los faltantes; no constituye una radicación contractual.</Banner>
+      <Banner tone="info">El servidor arma el ZIP con las seis carpetas, los PDF cargados y un resumen. El borrador parcial queda marcado como incompleto; el final solo se emite con todos los requisitos validados.</Banner>
       <div className="flex flex-wrap gap-gutter-md"><Button variant="secondary" loading={exportando} loadingText="Preparando ZIP…" blocked={!!error || transicion} blockedReason="Espera a que terminen las cargas y se confirmen las validaciones." onClick={() => void exportar(false)}>Exportar borrador parcial (.ZIP)</Button>
         <Button loading={exportando} loadingText="Preparando ZIP…" blocked={!!bloqueo} blockedReason={bloqueo ?? undefined} onClick={() => void exportar(true)}>Exportar dossier validado (.ZIP)</Button>
         <Button variant="ghost" onClick={() => navigate('/dossier')}>Ir a la checklist</Button></div>
@@ -86,12 +88,23 @@ export function AvanceDossier() {
       {errorExportar && <Banner tone="error" title="No se pudo exportar">{errorExportar} Puedes volver a intentar la descarga.</Banner>}
     </section>
     <DetalleItem item={dossier.items.find(i => i.id === itemId && !i.retirado) ?? null} onClose={() => setItemId(null)} />
-    <Dialog open={editando} onClose={() => setEditando(false)} title="Aceptación del acta de facturación" description="El plazo empieza con la aceptación del acta, no con la creación de un corte." footer={<><Button variant="secondary" onClick={() => setEditando(false)}>Cancelar</Button><Button type="submit" form="acta-dossier" blocked={!enLinea || !!error} blockedReason="Recupera la conexión y resuelve los errores para guardar.">Guardar aceptación</Button></>}>
-      <form id="acta-dossier" noValidate className="flex flex-col gap-gutter-md" onSubmit={e => { e.preventDefault(); if (!enLinea || error) return; try { aceptarActa({ numero, aceptada, usuario }); setEditando(false); } catch (fallo) { setErrorActa(fallo instanceof Error ? fallo.message : 'No se pudo guardar el acta.'); } }}>
+    <Dialog open={editando} onClose={() => setEditando(false)} title="Aceptación del acta de facturación" description="El plazo empieza con la aceptación del acta, no con la creación de un corte." footer={<><Button variant="secondary" onClick={() => setEditando(false)}>Cancelar</Button><Button type="submit" form="acta-dossier" loading={guardandoActa} loadingText="Guardando…" blocked={!enLinea || !!error} blockedReason="Recupera la conexión y resuelve los errores para guardar.">Guardar aceptación</Button></>}>
+      <form id="acta-dossier" noValidate className="flex flex-col gap-gutter-md" onSubmit={e => {
+        e.preventDefault();
+        if (!enLinea || error || guardandoActa) return;
+        const invalida = validarActa(numero, aceptada);
+        setErrorActa(invalida ?? '');
+        if (invalida) return;
+        setGuardandoActa(true);
+        aceptarActa(numero, aceptada)
+          .then(() => setEditando(false))
+          .catch((fallo: unknown) => setErrorActa(fallo instanceof Error ? fallo.message : 'No se pudo guardar el acta.'))
+          .finally(() => setGuardandoActa(false));
+      }}>
         {errorActa && <Banner tone="error">{errorActa}</Banner>}
         <TextField label="Referencia del acta" required maxLength={120} value={numero} onChange={e => setNumero(e.target.value)} />
         <DateField label="Fecha de aceptación" required max={HOY_SST} value={aceptada} onChange={e => setAceptada(e.target.value)} />
-        <p className="text-body-sm">Reloj de la demostración: {HOY_SST}. El día diez se incluye completo en el plazo.</p>
+        <p className="text-body-sm">Fecha de hoy: {HOY_SST}. El día diez se incluye completo en el plazo.</p>
       </form>
     </Dialog>
   </div>;

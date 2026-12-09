@@ -28,6 +28,7 @@ export function ActualizarAptitud() {
   const [vencimiento, setVencimiento] = useState('');
   const [errores, setErrores] = useState<Errores>({});
   const [guardando, setGuardando] = useState(false);
+  const [errorServidor, setErrorServidor] = useState('');
 
   const impacto = useMemo(() => {
     if (!datos || !concepto || !vencimiento) return undefined;
@@ -87,11 +88,14 @@ export function ActualizarAptitud() {
     }
 
     setGuardando(true);
-    window.setTimeout(() => {
-      registrarAptitud({ trabajadorId: t.id, concepto: concepto!, expedicion, vencimiento });
-      toast.show({ message: `Aptitud médica de ${t.nombre} actualizada: ${concepto}.` });
-      navigate(`/sst/${t.id}`);
-    }, 900);
+    setErrorServidor('');
+    registrarAptitud({ trabajadorId: t.id, concepto: concepto!, expedicion, vencimiento })
+      .then(() => {
+        toast.show({ message: `Aptitud médica de ${t.nombre} actualizada: ${concepto}.` });
+        navigate(`/sst/${t.id}`);
+      })
+      .catch((error: unknown) => setErrorServidor(error instanceof Error ? error.message : 'No se pudo guardar la aptitud.'))
+      .finally(() => setGuardando(false));
   };
 
   return (
@@ -100,7 +104,7 @@ export function ActualizarAptitud() {
       header={
         <div className="flex flex-col gap-gutter-sm">
           <Volver to={`/sst/${t.id}`}>{t.nombre}</Volver>
-          <PageHeader title="Actualizar aptitud médica" description={`${t.nombre} · ${t.cargo}`} />
+          <PageHeader title="Actualizar aptitud médica" description={[t.nombre, t.cargo].filter(Boolean).join(' · ')} />
         </div>
       }
       footer={
@@ -126,6 +130,7 @@ export function ActualizarAptitud() {
         </>
       }
     >
+      {errorServidor && <Banner tone="error" title="El servidor no guardó la aptitud">{errorServidor}</Banner>}
       <Banner tone="info" icon={<Lock aria-hidden="true" className="h-5 w-5" />} title="Reserva legal">
         Aquí solo se registra el concepto y sus fechas. No se guardan diagnósticos, restricciones ni datos clínicos: ese
         soporte lo custodia el médico ocupacional.

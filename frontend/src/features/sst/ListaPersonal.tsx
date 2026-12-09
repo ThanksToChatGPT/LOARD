@@ -1,12 +1,12 @@
 import { CircleCheck, Lock, TriangleAlert } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Button, KpiCard, PageHeader, ResponsiveTable, SearchField, StatusBadge, type TableColumn } from '@/components';
+import { Banner, Button, KpiCard, PageHeader, ResponsiveTable, SearchField, StatusBadge, type TableColumn } from '@/components';
 import type { EstadoSST } from '@/lib/estados';
-import { formatoCedula, formatoFecha, formatoHora, plural, sinTildes } from '@/lib/formato';
+import { formatoCedula, formatoFecha, plural, sinTildes } from '@/lib/formato';
 import { compararCriticosPrimero, esAsignable } from '@/lib/semaforo';
 import { textoOtros } from '@/lib/sst/evaluacion';
-import { HOY_SST, SINCRONIZADO_EN } from '@/lib/sst/fechas';
+import { HOY_SST } from '@/lib/sst/fechas';
 import { useSst, type FilaPersonal } from '@/lib/sst/SstContext';
 
 /** Grupos de los indicadores. Cada uno filtra la tabla por uno o dos estados oficiales. */
@@ -38,7 +38,7 @@ function ordenar(a: FilaPersonal, b: FilaPersonal): number {
 
 export function ListaPersonal() {
   const navigate = useNavigate();
-  const { filas, enLinea } = useSst();
+  const { filas, enLinea, cargando, error } = useSst();
   // Filtro y búsqueda en la URL: al volver de la ficha se conservan.
   const [params, setParams] = useSearchParams();
   const grupoParam = params.get('estado');
@@ -84,7 +84,7 @@ export function ListaPersonal() {
         <span className="flex flex-col">
           <span className="text-title-md">{t.nombre}</span>
           <span className="text-body-sm tabular-nums text-on-surface-muted">
-            C.C. {formatoCedula(t.cedula)} · {t.cargo}
+            {[`C.C. ${formatoCedula(t.cedula)}`, t.cargo].filter(Boolean).join(' · ')}
           </span>
         </span>
       ),
@@ -142,10 +142,12 @@ export function ListaPersonal() {
         meta={
           <>
             Semáforo calculado al {formatoFecha(HOY_SST)}
-            {!enLinea && ` · datos SST actualizados hoy a las ${formatoHora(SINCRONIZADO_EN)}`}
+            {!enLinea && ' · sin conexión: ves los últimos datos cargados'}
           </>
         }
       />
+      {error && <div className="col-span-full"><Banner tone="error" title="No se pudo cargar el personal">{error}</Banner></div>}
+      {cargando && <p role="status" className="col-span-full text-body-md text-on-surface-muted">Consultando el personal del proyecto…</p>}
 
       <div role="group" aria-label="Filtrar por estado" className="col-span-full grid grid-cols-2 gap-gutter-sm tablet:grid-cols-4 desktop:gap-gutter-md">
         {(Object.keys(GRUPOS) as Grupo[]).map((k) => (

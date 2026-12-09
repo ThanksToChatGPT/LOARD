@@ -1,14 +1,15 @@
 import { CircleAlert, FileText, MessageSquareWarning, ShieldCheck } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Banner, Button, Chip, Dialog, Drawer, FileUpload, StatusBadge, TextArea, Timeline, UploadItem, useToast } from '@/components';
-import { useAuthDemo } from '@/features/acceso/AuthDemo';
+import { useAuth } from '@/features/acceso/Auth';
 import { CARPETAS_DOSSIER, OBSERVACION_MIN_CARACTERES } from '@/lib/constantes';
 import { formatoFechaHora, plural } from '@/lib/formato';
+import { descargar, guardarDescarga } from '@/lib/api/cliente';
 import { useSst } from '@/lib/sst/SstContext';
 import { useCargasDossier } from './CargasDossier';
 import { useDossier } from './DossierContext';
 import {
-  CAUSAS_OBSERVACION, PDF_AYUDA, formatoTamano, puedeCargar, puedeRevisar, urlArchivoSesion, validarPdf,
+  CAUSAS_OBSERVACION, PDF_AYUDA, formatoTamano, puedeCargar, puedeDecidir, puedeMonitorear, puedeRevisar, validarPdf,
   type ItemChecklist, type SoporteItem,
 } from './modelo';
 
@@ -18,8 +19,8 @@ import {
  * cargan o reemplazan el PDF. Calidad lo valida con «Deshacer» o lo observa con motivo (#6.2B).
  */
 export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onClose: () => void }) {
-  const { usuario } = useAuthDemo();
-  const { dossier, porValidar, revisar, iniciarValidacion, terminarValidacion } = useDossier();
+  const { usuario } = useAuth();
+  const { dossier, porValidar, revisar, iniciarValidacion, terminarValidacion, cargarHistorial } = useDossier();
   const { enLinea } = useSst();
   const toast = useToast();
   const motivoId = useId();
@@ -30,6 +31,9 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
   const [observando, setObservando] = useState(false);
   const [errorObservar, setErrorObservar] = useState('');
   const [rechazo, setRechazo] = useState('');
+  const [observandoEnvio, setObservandoEnvio] = useState(false);
+  const [errorHistorial, setErrorHistorial] = useState('');
+  const verHistorial = puedeMonitorear(usuario);
 
   // La carga vive en la cola del dossier: sigue aunque se cierre este panel.
   const { cargas, iniciar, cancelar, reintentar } = useCargasDossier();
@@ -37,16 +41,25 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
 
   // Al cerrar el panel o abrir otro requisito se limpian los avisos del anterior.
   const abiertoId = item?.id;
-  useEffect(() => { setRechazo(''); setObservando(false); }, [abiertoId]);
+  useEffect(() => { setRechazo(''); setObservando(false); setErrorHistorial(''); }, [abiertoId]);
+
+  // Calidad y Gerencia consultan el historial del requisito al abrirlo (HU-M11).
+  const pendienteHistorial = Boolean(item && verHistorial && !item.historialCargado);
+  useEffect(() => {
+    if (!abiertoId || !pendienteHistorial) return;
+    cargarHistorial(abiertoId).catch((e: unknown) => setErrorHistorial(e instanceof Error ? e.message : 'No se pudo consultar el historial.'));
+  }, [abiertoId, pendienteHistorial, cargarHistorial]);
 
   const carpeta = CARPETAS_DOSSIER.find(c => c.numero === i?.carpeta);
   const documento = dossier.documentos.find(d => d.vigente && d.codigo === i?.documentoCodigo);
   const enPlazo = i != null && porValidar.includes(i.id);
   const puedeSubir = puedeCargar(usuario);
-  const revisor = puedeRevisar(usuario) && i?.soporte != null && (i.estado === 'Archivo Cargado' || i.estado === 'Validado');
+  // El servidor solo admite decidir sobre un soporte cargado y sin revisar (HU-M06).
+  const revisor = puedeRevisar(usuario) && i != null && (puedeDecidir(i) || enPlazo);
   const bloqueo = !enLinea ? 'Necesitas conexión para validar u observar requisitos.'
     : enPlazo ? 'La validación se confirma en unos segundos. Usa «Deshacer» en el aviso si fue un error.'
-    : carga ? 'Espera a que termine la carga del archivo.' : undefined;
+    : carga ? 'Espera a que termine la carga del archivo.'
+    : observandoEnvio ? 'Registrando la observación…' : undefined;
 
   function recibir([archivo]: File[]) {
     const motivo = validarPdf(archivo);
@@ -57,30 +70,32 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
   function validar() {
     if (!i?.soporte || bloqueo) return;
     const itemId = i.id;
-    const soporteEsperado = i.soporte.id;
     iniciarValidacion(itemId);
     onClose();
     toast.showUndo({
       message: `Requisito validado: «${i.nombre}».`,
       // Al terminar los 5 segundos se registra la validación. Antes no hay nada en la bitácora.
       onCommit: () => {
-        try { revisar({ itemId, decision: 'Validado', usuario, soporteEsperado }); }
-        catch (fallo) { toast.show({ message: fallo instanceof Error ? fallo.message : 'No se pudo registrar la validación. Intenta de nuevo.' }); }
-        finally { terminarValidacion(itemId); }
+        revisar(itemId, 'Validado')
+          .catch((fallo: unknown) => toast.show({ message: fallo instanceof Error ? fallo.message : 'No se pudo registrar la validación. Intenta de nuevo.' }))
+          .finally(() => terminarValidacion(itemId));
       },
       onUndo: () => terminarValidacion(itemId),
     });
   }
 
-  function observar(texto: string) {
+  async function observar(texto: string) {
     if (!i?.soporte || bloqueo) return;
+    setObservandoEnvio(true);
     try {
-      revisar({ itemId: i.id, decision: 'Observado', observacion: texto, usuario, soporteEsperado: i.soporte.id });
+      await revisar(i.id, 'Observado', texto);
       setObservando(false);
       onClose();
-      toast.show({ message: `Requisito observado. ${i.soporte.subidoPor} verá tu observación y podrá reemplazar el archivo.` });
+      toast.show({ message: 'Requisito observado. Quien cargó el soporte verá tu observación y podrá reemplazar el archivo.' });
     } catch (fallo) {
       setErrorObservar(fallo instanceof Error ? fallo.message : 'No se pudo registrar la observación. Intenta de nuevo.');
+    } finally {
+      setObservandoEnvio(false);
     }
   }
 
@@ -88,7 +103,7 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
     <>
       {/* El diálogo va antes del panel: al cerrar ambos, el foco termina en el botón de la lista. */}
       <DialogoObservar open={observando && item != null} nombre={i?.nombre ?? ''} bloqueo={bloqueo} error={errorObservar}
-        onClose={() => setObservando(false)} onConfirm={observar} />
+        onClose={() => setObservando(false)} onConfirm={texto => void observar(texto)} />
       <Drawer
         open={item != null}
         onClose={onClose}
@@ -99,7 +114,7 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
             {bloqueo && <p id={motivoId} className="w-full text-body-sm text-warning">{bloqueo}</p>}
             <Button variant="secondary" icon={<MessageSquareWarning aria-hidden="true" className="h-4 w-4" />} blocked={Boolean(bloqueo)}
               aria-describedby={bloqueo ? motivoId : undefined} onClick={() => { setErrorObservar(''); setObservando(true); }}>Observar requisito</Button>
-            {i.estado === 'Archivo Cargado' && (
+            {i.estado === 'Archivo Cargado' && !enPlazo && (
               <Button icon={<ShieldCheck aria-hidden="true" className="h-4 w-4" />} blocked={Boolean(bloqueo)}
                 aria-describedby={bloqueo ? motivoId : undefined} onClick={validar}>Validar requisito</Button>
             )}
@@ -135,11 +150,11 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
               {i.soporte ? <SoporteActual soporte={i.soporte} /> : <p className="text-body-md text-on-surface-muted">Este requisito aún no tiene soporte.</p>}
               {!puedeSubir && <p className="text-body-sm text-on-surface-muted">Tu perfil consulta la checklist. El Ingeniero Residente y Calidad cargan los soportes.</p>}
               {puedeSubir && (i.estado === 'Validado'
-                ? <p className="text-body-sm text-on-surface-muted">{enPlazo ? 'El soporte se podrá cambiar si deshaces la validación.' : 'El requisito está validado y su soporte ya no se cambia. Si necesita corrección, Calidad debe observarlo.'}</p>
+                ? <p className="text-body-sm text-on-surface-muted">{enPlazo ? 'El soporte se podrá cambiar si deshaces la validación.' : 'El requisito está validado y su soporte ya no se cambia.'}</p>
                 : (
                   <FileUpload label={i.soporte ? 'Reemplazar el soporte PDF' : 'Cargar el soporte PDF'} hint={PDF_AYUDA} multiple={false} size="field" onFiles={recibir}>
                     {carga && (
-                      <UploadItem name={carga.archivo.name} sizeBytes={carga.archivo.size} status={carga.estado} progress={carga.progreso}
+                      <UploadItem name={carga.archivo.name} sizeBytes={carga.archivo.size} status={carga.estado}
                         errorMessage={carga.error} size="field" onCancel={() => cancelar(i.id)} onRetry={() => reintentar(i.id)} />
                     )}
                   </FileUpload>
@@ -151,12 +166,17 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
               )}
             </section>
 
-            <section className="flex flex-col gap-gutter-sm">
-              <h3 className="text-title-lg">Historial del requisito</h3>
-              <Timeline label={`Historial de ${i.nombre}`} entries={i.historial.map((e, n) => ({
-                id: `${e.fecha}-${n}`, fecha: new Date(e.fecha), usuario: e.usuario, rol: e.rol, estadoAnterior: e.anterior, estadoNuevo: e.nuevo, motivo: e.motivo,
-              }))} />
-            </section>
+            {verHistorial && (
+              <section className="flex flex-col gap-gutter-sm">
+                <h3 className="text-title-lg">Historial del requisito</h3>
+                {errorHistorial && <Banner tone="error">{errorHistorial}</Banner>}
+                {!i.historialCargado && !errorHistorial
+                  ? <p role="status" className="text-body-sm text-on-surface-muted">Consultando el historial…</p>
+                  : <Timeline label={`Historial de ${i.nombre}`} entries={i.historial.map((e, n) => ({
+                    id: `${e.fecha}-${n}`, fecha: new Date(e.fecha), usuario: e.usuario, rol: e.rol, estadoAnterior: e.anterior, estadoNuevo: e.nuevo, motivo: e.motivo,
+                  }))} />}
+              </section>
+            )}
           </div>
         )}
       </Drawer>
@@ -164,10 +184,23 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
   );
 }
 
-/** Datos del PDF cargado y su vista previa cuando el archivo se cargó en esta sesión. */
+/** Datos del PDF cargado y su vista previa. El archivo se descarga con la sesión: no tiene enlace público. */
 function SoporteActual({ soporte }: { soporte: SoporteItem }) {
-  const url = urlArchivoSesion(soporte.id);
   const marco = useRef<HTMLIFrameElement>(null);
+  const [url, setUrl] = useState<string>();
+  const [error, setError] = useState('');
+  const [descargando, setDescargando] = useState(false);
+
+  useEffect(() => {
+    let vigente = true;
+    let creada: string | undefined;
+    setUrl(undefined);
+    setError('');
+    descargar(soporte.ruta)
+      .then(({ blob }) => { if (!vigente) return; creada = URL.createObjectURL(blob); setUrl(creada); })
+      .catch((e: unknown) => { if (vigente) setError(e instanceof Error ? e.message : 'No se pudo abrir el PDF.'); });
+    return () => { vigente = false; if (creada) URL.revokeObjectURL(creada); };
+  }, [soporte.ruta]);
 
   // Con un PDF dañado, el visor del navegador toma el foco al cargar y `Esc` deja de cerrar el panel.
   // Durante el primer segundo, el foco vuelve al contenido del panel.
@@ -183,22 +216,22 @@ function SoporteActual({ soporte }: { soporte: SoporteItem }) {
 
   return (
     <div className="flex flex-col gap-gutter-sm">
-      <div className="flex items-start gap-gutter-sm">
+      <div className="flex flex-wrap items-start gap-gutter-sm">
         <FileText aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-on-surface-muted" />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="break-words text-title-md">{soporte.nombre}</p>
           <p className="text-body-sm tabular-nums text-on-surface-muted">
-            {formatoTamano(soporte.bytes)} · Cargado por {soporte.subidoPor} ({soporte.rol}) el {formatoFechaHora(new Date(soporte.fecha))}
+            {formatoTamano(soporte.bytes)} · Cargado por {soporte.subidoPor}{soporte.rol && ` (${soporte.rol})`} el {formatoFechaHora(new Date(soporte.fecha))}
           </p>
         </div>
+        <Button variant="secondary" size="field" loading={descargando} loadingText="Descargando…"
+          onClick={() => { setDescargando(true); guardarDescarga(soporte.ruta, soporte.nombre).catch((e: unknown) => setError(e instanceof Error ? e.message : 'No se pudo descargar.')).finally(() => setDescargando(false)); }}>
+          Descargar PDF
+        </Button>
       </div>
-      {url
-        ? <iframe ref={marco} title={`Soporte: ${soporte.nombre}`} src={url} className="h-[60vh] w-full rounded-md border border-outline-variant" />
-        : (
-          <p className="sf-low rounded-md border border-outline-variant p-gutter-md text-body-sm text-on-surface-muted">
-            Vista previa no disponible: el prototipo conserva los datos del soporte, pero no el archivo. Los PDF que cargues en esta sesión se ven aquí.
-          </p>
-        )}
+      {error ? <Banner tone="error" title="No se pudo abrir el PDF">{error}</Banner>
+        : url ? <iframe ref={marco} title={`Soporte: ${soporte.nombre}`} src={url} className="h-[60vh] w-full rounded-md border border-outline-variant" />
+        : <p role="status" className="text-body-sm text-on-surface-muted">Abriendo el PDF…</p>}
     </div>
   );
 }
