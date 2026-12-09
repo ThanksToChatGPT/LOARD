@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Defs_ToBeCorte" targetNamespace="http://loard.co/bpmn" exporter="Loard (rol 3)" exporterVersion="1.0">
+  <bpmn:error id="Error_1" name="Trabajador no habilitado" errorCode="E1" />
+  <bpmn:error id="Error_2" name="Archivo no válido" errorCode="E2" />
+  <bpmn:collaboration id="Collab_ToBeCorte">
+    <bpmn:participant id="Part_ToBeCorte" name="Loard Construcciones" processRef="Process_ToBeCorte" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ToBeCorte" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_ToBeCorte">
+      <bpmn:lane id="Lane_Residente" name="Residente o supervisor">
+        <bpmn:flowNodeRef>C_Inicio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Registrar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Corregir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Observacion</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistema" name="Sistema Loard">
+        <bpmn:flowNodeRef>C_Validar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Guardar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Visado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Fin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_ErrSST</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_ErrArchivo</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Director" name="Director de proyectos">
+        <bpmn:flowNodeRef>C_Revisar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>C_Conforme</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="C_Inicio" name="Inicio del periodo de corte">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Timer_C_Inicio" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="C_Registrar" name="Registrar actividades, personal y soportes">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="C_Validar" name="Validar habilitación SST y archivos">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="C_Corregir" name="Corregir el formulario">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="C_Guardar" name="Guardar la versión en la bitácora">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="C_Revisar" name="Revisar el corte">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="C_Conforme" name="¿Conforme?">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="C_Observacion" name="Atender la observación">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="C_Visado" name="Registrar el visado en la bitácora">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="C_Fin" name="Corte visado">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:boundaryEvent id="C_ErrSST" name="Trabajador no habilitado" attachedToRef="C_Validar">
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrDef_C_ErrSST" errorRef="Error_1" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="C_ErrArchivo" name="Archivo no válido" attachedToRef="C_Validar">
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrDef_C_ErrArchivo" errorRef="Error_2" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="C_Inicio" targetRef="C_Registrar" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="C_Registrar" targetRef="C_Validar" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="C_ErrSST" targetRef="C_Corregir" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="C_ErrArchivo" targetRef="C_Corregir" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="C_Corregir" targetRef="C_Registrar" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="C_Validar" targetRef="C_Guardar" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="C_Guardar" targetRef="C_Revisar" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="C_Revisar" targetRef="C_Conforme" />
+    <bpmn:sequenceFlow id="Flow_9" name="No, devuelto" sourceRef="C_Conforme" targetRef="C_Observacion" />
+    <bpmn:sequenceFlow id="Flow_10" name="Nueva versión" sourceRef="C_Observacion" targetRef="C_Guardar" />
+    <bpmn:sequenceFlow id="Flow_11" name="Sí" sourceRef="C_Conforme" targetRef="C_Visado" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="C_Visado" targetRef="C_Fin" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_ToBeCorte">
+    <bpmndi:BPMNPlane id="Plane_ToBeCorte" bpmnElement="Collab_ToBeCorte">
+      <bpmndi:BPMNShape id="Part_ToBeCorte_di" bpmnElement="Part_ToBeCorte" isHorizontal="true"><dc:Bounds x="0" y="0" width="1146" height="410" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Residente_di" bpmnElement="Lane_Residente" isHorizontal="true"><dc:Bounds x="30" y="0" width="1116" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_di" bpmnElement="Lane_Sistema" isHorizontal="true"><dc:Bounds x="30" y="140" width="1116" height="135" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Director_di" bpmnElement="Lane_Director" isHorizontal="true"><dc:Bounds x="30" y="275" width="1116" height="135" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Inicio_di" bpmnElement="C_Inicio" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="92" y="52" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="58" y="92" width="104" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Registrar_di" bpmnElement="C_Registrar" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="169" y="28" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Validar_di" bpmnElement="C_Validar" bioc:stroke="#183653" bioc:fill="#DCE6EF" color:background-color="#DCE6EF" color:border-color="#183653"><dc:Bounds x="342" y="166" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Corregir_di" bpmnElement="C_Corregir" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="342" y="28" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Guardar_di" bpmnElement="C_Guardar" bioc:stroke="#183653" bioc:fill="#DCE6EF" color:background-color="#DCE6EF" color:border-color="#183653"><dc:Bounds x="557" y="166" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Revisar_di" bpmnElement="C_Revisar" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="557" y="301" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Conforme_di" bpmnElement="C_Conforme" isMarkerVisible="true" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="745" y="318" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="718" y="372" width="104" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Observacion_di" bpmnElement="C_Observacion" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="705" y="28" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Visado_di" bpmnElement="C_Visado" bioc:stroke="#183653" bioc:fill="#DCE6EF" color:background-color="#DCE6EF" color:border-color="#183653"><dc:Bounds x="854" y="166" width="130" height="84" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_Fin_di" bpmnElement="C_Fin" bioc:stroke="#183653" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#183653"><dc:Bounds x="1033" y="190" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="999" y="230" width="104" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_ErrSST_di" bpmnElement="C_ErrSST" bioc:stroke="#9F2A16" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#9F2A16"><dc:Bounds x="357" y="148" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="263" y="149" width="90" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C_ErrArchivo_di" bpmnElement="C_ErrArchivo" bioc:stroke="#9F2A16" bioc:fill="#FFFFFF" color:background-color="#FFFFFF" color:border-color="#9F2A16"><dc:Bounds x="421" y="148" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="459" y="149" width="80" height="34" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="128" y="70" /><di:waypoint x="169" y="70" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="234" y="112" /><di:waypoint x="234" y="208" /><di:waypoint x="342" y="208" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3" bioc:stroke="#9F2A16" color:border-color="#9F2A16"><di:waypoint x="375" y="148" /><di:waypoint x="375" y="112" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4" bioc:stroke="#9F2A16" color:border-color="#9F2A16"><di:waypoint x="439" y="148" /><di:waypoint x="439" y="112" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5" bioc:stroke="#9F2A16" color:border-color="#9F2A16"><di:waypoint x="342" y="70" /><di:waypoint x="299" y="70" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="472" y="208" /><di:waypoint x="557" y="208" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="622" y="250" /><di:waypoint x="622" y="301" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="687" y="343" /><di:waypoint x="745" y="343" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9" bioc:stroke="#9F2A16" color:border-color="#9F2A16"><di:waypoint x="770" y="318" /><di:waypoint x="770" y="112" /><bpmndi:BPMNLabel><dc:Bounds x="682" y="118" width="84" height="18" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10" bioc:stroke="#9F2A16" color:border-color="#9F2A16"><di:waypoint x="705" y="70" /><di:waypoint x="644" y="70" /><di:waypoint x="644" y="166" /><bpmndi:BPMNLabel><dc:Bounds x="547" y="110" width="90" height="16" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="795" y="343" /><di:waypoint x="919" y="343" /><di:waypoint x="919" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="845" y="318" width="24" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="984" y="208" /><di:waypoint x="1033" y="208" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

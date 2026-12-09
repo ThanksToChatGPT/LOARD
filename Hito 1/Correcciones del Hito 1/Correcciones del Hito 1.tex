@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+
+% Mismo formato del documento «Requerimientos del MVP» (rol 2) para que las filas pasen tal cual.
+% El rol 4 puede copiar este archivo para las correcciones del Hito 2.
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist{nosep,leftmargin=1.6em}
+\definecolor{marca}{HTML}{0B3A5C}
+\definecolor{barra}{HTML}{E6ECF1}
+\definecolor{pendiente}{HTML}{9F2A16}
+\hypersetup{colorlinks=true,linkcolor=marca,urlcolor=marca}
+
+\newcolumntype{C}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Marca lo que todavía no está hecho. Antes de entregar no debe quedar ninguna.
+\newcommand{\falta}[1]{\par{\color{pendiente}\textbf{Falta:} #1}}
+
+\title{Correcciones del Hito 1\\[0.3em]
+\large Loard - Entrega final}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Para qué sirve este documento}
+
+En la sustentación del Hito 1 el profesor nos hizo comentarios de forma oral. La guía de la entrega final pide atender todo ese feedback. Aquí está cada comentario, qué cambiamos y dónde quedó el cambio.
+
+Hay dos tablas. La primera va por comentario del profesor. La segunda va por tema y la llena cada rol con lo que corrigió. Las secciones, tablas y figuras que se citan son las del \emph{Hito 1 corregido}.
+
+\section{Comentarios del profesor}
+
+{\small
+\begin{longtable}{C{3.6cm} C{8.4cm} C{3.3cm}}
+\toprule
+\textbf{Lo que dijo el profesor} & \textbf{Qué cambiamos} & \textbf{Dónde quedó} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Lo que dijo el profesor} & \textbf{Qué cambiamos} & \textbf{Dónde quedó} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+El documento quedó muy largo, casi como una tesis. & Las secciones 1 a 3 pasan de 23 a 18 páginas. El catálogo de necesidades baja de 20 a 9 y el OST queda en un árbol y una tabla. Los requerimientos se reescribieron en un documento aparte con 23 RF y 12 historias.
+\falta{la sección 4 sigue con 63 páginas. La idea es reemplazarla por un resumen de \emph{Requerimientos del MVP}.} & Hito 1 corregido, secciones 1 a 3. Requerimientos del MVP. \\
+Abarcábamos demasiado. Lo ideal es cubrir bien lo que de verdad se puede hacer. & El alcance quedó en dos frentes: el dossier de calidad y la habilitación de SST. Salen inventario, compras, cotizaciones, costos de mano de obra, firma digital y captura sin señal. El To-Be solo muestra lo que el sistema hace hoy y la matriz dice qué se probó con usuarios y qué no. & Hito 1 corregido, secciones 1.3 y 3.2. Requerimientos del MVP, sección 2. \\
+No estaba claro cómo nos íbamos a dividir el trabajo en el semestre. & Desde el Hito 2 cada historia tiene un responsable con nombre. Cada integrante tomó un par de historias con sus pantallas. Para la entrega final cada uno de los seis tiene un rol con tareas en el sistema, en la corrección de los hitos y en los capítulos. & Hito 2, Cobertura de HU. Roles y tareas de la entrega final. \\
+Usábamos términos técnicos que ni nosotros conocíamos, como «acervo». & Reescribimos con lenguaje sencillo. En las secciones rehechas ya no aparecen acervo, ERP, APU, WPS/PQR, ABET ni SWEBOK. Los requisitos no funcionales quedan en frases como «nadie ve diagnósticos médicos».
+\falta{todavía hay términos así en la presentación del proyecto, en Porter, en el SAM y en la sección 4.} & Hito 1 corregido, Tabla 1 y secciones 1.2 a 3. Requerimientos del MVP, sección 4. \\
+\end{longtable}
+}
+
+\section{Cambios por tema}
+
+\subsection{Diagnóstico, discovery y procesos (rol 3)}
+
+{\small
+\begin{longtable}{C{2.4cm} C{4.3cm} C{5.2cm} C{3.4cm}}
+\toprule
+\textbf{Tema} & \textbf{Antes (Hito 1)} & \textbf{Ahora} & \textbf{Dónde quedó} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Tema} & \textbf{Antes (Hito 1)} & \textbf{Ahora} & \textbf{Dónde quedó} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+Necesidades & 20 necesidades (11 Must, 8 Should y 1 Could) con inventario, compras, cotizaciones, costos, firma digital y captura sin señal. & 9 necesidades, cada una ligada a su historia del MVP. Las otras 11 quedan para versiones posteriores. & Hito 1 corregido, sección 1, Tabla 1. \\
+Cadena de valor & Cadena de Porter completa. Sus dolores incluían compras, cotizaciones, consumos y precios unitarios. & Figura con las actividades que toca el MVP y las que quedan fuera. Una tabla dice qué pasa hoy en cada actividad y qué cubre el MVP. & Sección 1.2, Figura 1 y Tabla 2. \\
+Definición del problema & Formulada con el Outcome 2 de ABET y el SWEBOK. El objetivo abarcaba cortes, horas, consumos y documentos, con funciones en Android para inspección. & El problema en un párrafo, las dos metas, el alcance dentro y fuera del MVP y las reglas del negocio. & Sección 1.3, Tablas 3 y 4. \\
+OST & Un resultado: bajar 20~\% el tiempo activo del dossier. Tres oportunidades y seis pruebas propuestas, sin resultados. & Dos resultados: dossier en 10 días o menos y cero trabajadores con SST vencido. Cada solución lleva su historia y la prueba que se hizo. Lo que falta probar se dice. & Sección 2.1, Figura 3 y Tabla 7. \\
+Recorrido de los usuarios & Recorridos del cliente petrolero y del residente, con etapas de oferta, abastecimiento y pago. & Recorridos del residente, Calidad y SST, que son quienes usan el sistema. & Sección 2.2, Tabla 8. \\
+Roles de usuario & Sin tabla de roles. Los operarios aparecían como actores del proceso. & Cinco roles, los mismos del sistema: residente, director, Calidad, SST y gerencia. Operarios, Chevron y laboratorios quedan como actores externos. & Sección 2.2, Tabla 9. \\
+BPMN As-Is & Un diagrama con carriles de cuadrilla, residente, administración y Calidad. Siete cuellos de botella, incluidos costos y firmas en papel. Mapa de calor en azules. & Dos diagramas BPMN 2.0: corte y dossier. Carriles de SST, residente, director y Calidad, más el pool de Chevron. Seis cuellos de botella del alcance real en rojo y ámbar. & Sección 3.1, Figuras 4 y 5 y Tabla 10. \\
+BPMN To-Be & Un carril de «Sistema ERP/SIG operativo» y una sola decisión. Preparar el dossier figuraba como tarea automática. Incluía firmas de representación y no tenía SST. & Tres diagramas: corte, SST y dossier. El carril del sistema solo tiene lo que el software hace. Caminos de error: trabajador no habilitado, archivo no válido, corte devuelto y dossier incompleto. Eventos de tiempo y mensajes con Chevron. & Sección 3.2, Figuras 6, 7 y 8. \\
+Matriz As-Is frente a To-Be & Seis dimensiones con consumibles, mano de obra y firma manuscrita. Las metas no tenían una prueba que las respaldara. & Seis partes del alcance real. Cada una dice qué meta mueve y con qué prueba se vio, o que falta probarla. & Sección 3.2.1, Tabla 11. \\
+\end{longtable}
+}
+
+\subsection{Requerimientos e historias (rol 2)}
+
+Estas filas vienen del documento \emph{Requerimientos del MVP}.
+
+{\small
+\begin{longtable}{C{2.4cm} C{4.3cm} C{5.2cm} C{3.4cm}}
+\toprule
+\textbf{Tema} & \textbf{Antes (Hito 1)} & \textbf{Ahora} & \textbf{Dónde quedó} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Tema} & \textbf{Antes (Hito 1)} & \textbf{Ahora} & \textbf{Dónde quedó} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+Requerimientos funcionales & 49 RF en 8 módulos, con inventario, compras y cotizaciones. & 23 RF que cubren las 12 historias, escritos según lo que hace el sistema, más el RF-50 del visado. & Requerimientos del MVP, sección 1. \\
+Historias de usuario & 37 historias, 175 puntos, algunas de 8 y 13 puntos. & 12 historias, 47 puntos, ninguna de más de 5 puntos. & Historias de usuario del MVP. \\
+Visado del corte & El visado (HU-04) no tenía requerimiento propio. & RF-50: visar o devolver con observación y dejarlo en el historial. & Requerimientos del MVP, sección 1. \\
+MoSCoW & 22 Must, 14 Should y 1 Could, todos dentro del alcance. & 12 Must. Las demás historias van como Should, Could o Won't en una o dos líneas. & Requerimientos del MVP, sección 2. \\
+INVEST & Un párrafo general para las 37 historias. & Tabla historia por historia, con dependencias y forma de prueba. & Requerimientos del MVP, sección 3. \\
+Requerimientos no funcionales & 30 RNF técnicos con métricas de prueba. & Los RNF que aplican al MVP, en 16 frases sencillas y con su estado real. & Requerimientos del MVP, sección 4. \\
+Trazabilidad & Necesidad, RF e historia. & Requerimiento, pantalla, endpoint de la API y tabla de la base de datos. & Entrega final, capítulo 1. \\
+\end{longtable}
+}
+
+\subsection{Estrategia (rol 5)}
+
+\falta{las filas del rol 5 sobre el SAM, la gobernanza y el Balanced Scorecard.}
+
+\end{document}

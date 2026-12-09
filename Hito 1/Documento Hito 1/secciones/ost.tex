@@ -1,0 +1,74 @@
+% Rol 3. OST con los dos resultados reales y las pruebas hechas con usuarios.
+
+\subsection{Árbol de oportunidades y soluciones (OST)}
+\label{sec:ost}
+
+El OST une un resultado medible con las oportunidades que lo frenan, las soluciones que proponemos y las pruebas que las validan~\cite{torres-ost}. La primera versión tenía un solo resultado, sin línea base, y sus pruebas estaban por hacer. Esta versión parte de los dos objetivos del problema y muestra las pruebas que hicimos con usuarios reales en el Hito 2 (Figura~\ref{fig:ost-loard}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    font=\sffamily\fontsize{7.5}{9}\selectfont,
+    caja/.style={rectangle, rounded corners=2pt, align=center, inner sep=3pt, text width=2.6cm, execute at begin node={\hyphenpenalty=10000\relax}},
+    resultado/.style={caja, fill=docInk, draw=docInk, text=white, minimum height=1.25cm},
+    oportunidad/.style={caja, fill=docHead, draw=docAccent, minimum height=1.6cm},
+    solucion/.style={caja, fill=white, draw=docInk, line width=0.7pt, minimum height=1.5cm},
+    prueba/.style={caja, fill=docFill, draw=docLine, minimum height=1.05cm},
+    pendiente/.style={caja, fill=white, draw=docLine, dashed, text=docLine, minimum height=1.05cm},
+    une/.style={draw=docLine, line width=0.6pt}
+]
+% Columnas: tres para el dossier y dos para SST.
+\def\xa{0}\def\xb{3.05}\def\xc{6.1}\def\xd{9.85}\def\xe{12.9}
+\def\yo{-2.15}\def\ys{-4.35}\def\yp{-6.35}
+
+% Resultado 1
+\node[resultado, text width=8.7cm] (r1) at (\xb,0) {\textbf{Resultado 1}\\ Dossier entregado en 10 días o menos desde el acta de facturación};
+\node[oportunidad] (o1) at (\xa,\yo) {Las actas de corte llegan por WhatsApp y se aprueban tarde};
+\node[oportunidad] (o2) at (\xb,\yo) {Nadie sabe qué soporte falta ni cuál es la versión vigente};
+\node[oportunidad] (o3) at (\xc,\yo) {Los ensayos NDT se transcriben a mano};
+\node[solucion] (s1) at (\xa,\ys) {Corte con soportes, visado y devolución\\ \textcolor{docAccent}{HU-M02 a HU-M04}};
+\node[solucion] (s2) at (\xb,\ys) {Checklist de seis carpetas, documentos vigentes y búsqueda\\ \textcolor{docAccent}{HU-M05, M06, M08}};
+\node[solucion] (s3) at (\xc,\ys) {Ensayo NDT ligado a su junta\\ \textcolor{docAccent}{HU-M07}};
+\node[prueba] (p1) at (\xa,\yp) {RITE, tareas T1 y T2};
+\node[prueba] (p2) at (\xb,\yp) {RITE, tarea T3 y recorridos S1 y S2};
+\node[prueba] (p3) at (\xc,\yp) {Recorridos S1 y S2};
+
+% Resultado 2
+\node[resultado, text width=5.65cm] (r2) at ({(\xd+\xe)/2},0) {\textbf{Resultado 2}\\ Cero trabajadores asignados con cursos o aptitud médica vencidos};
+\node[oportunidad] (o4) at (\xd,\yo) {Nadie ve a tiempo qué curso o examen está por vencer};
+\node[oportunidad] (o5) at (\xe,\yo) {Se asigna personal sin revisar su habilitación};
+\node[solucion] (s4) at (\xd,\ys) {Semáforo con avisos a 30 y 15 días\\ \textcolor{docAccent}{HU-M09}};
+\node[solucion] (s5) at (\xe,\ys) {Bloqueo al asignar personal al corte\\ \textcolor{docAccent}{HU-M10}};
+\node[pendiente] (p4) at (\xd,\yp) {Pendiente con el responsable de SST};
+\node[prueba] (p5) at (\xe,\yp) {RITE, tarea T1};
+
+\foreach \o in {o1,o2,o3} \draw[une] (r1.south) -- ++(0,-0.3) -| (\o.north);
+\foreach \o in {o4,o5} \draw[une] (r2.south) -- ++(0,-0.3) -| (\o.north);
+\foreach \o/\s/\p in {o1/s1/p1,o2/s2/p2,o3/s3/p3,o4/s4/p4,o5/s5/p5} {
+  \draw[une] (\o.south) -- (\s.north);
+  \draw[une] (\s.south) -- (\p.north);
+}
+\end{tikzpicture}
+\caption{OST de Loard. De arriba abajo: resultado, oportunidad, solución construida y prueba. El borde punteado marca la prueba que falta.}
+\label{fig:ost-loard}
+\end{figure}
+
+\paragraph{Qué encontramos en las pruebas.}
+Probamos con dos residentes y un director de proyectos, con el método RITE: probar, corregir lo que falla y volver a probar. Después hicimos dos recorridos (S1 y S2) sobre la edición del corte, los ensayos NDT y el dossier. La Tabla~\ref{tab:ost-pruebas} resume lo que salió. El detalle está en el \emph{Reporte de validación RITE} del Hito 2.
+
+{\small
+\begin{longtable}{@{}L{2.1cm}L{5.4cm}L{7.6cm}@{}}
+\caption{Pruebas del OST y lo que encontramos.}\label{tab:ost-pruebas}\\
+\toprule\rowcolor{docHead}\textbf{Prueba} & \textbf{Qué probamos} & \textbf{Qué encontramos}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Prueba} & \textbf{Qué probamos} & \textbf{Qué encontramos}\\\midrule\endhead
+\midrule\multicolumn{3}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+T1 & Que un residente registre el corte con su personal sin ayuda. La tarea incluía a un trabajador bloqueado por SST. & No había dónde subir los soportes y eso impedía terminar. Tampoco se podía escribir una actividad fuera de la lista. Las dos cosas se corrigieron antes de la tercera ronda.\\
+T2 y T4 & Que el director devuelva un corte con una observación clara y revise el avance en el tablero. & La búsqueda de cortes solo miraba un estado. La ciudad, el residente y el contrato se veían pequeños. El director tampoco reconoció el botón de cerrar sesión, porque en su correo se cierra con el símbolo de apagar.\\
+T3 & Que un residente suba un soporte del dossier en su carpeta. & Sin problemas registrados.\\
+S1 y S2 & Corregir un corte, registrar un ensayo NDT y revisar el dossier. & En S1 la persona confundió el ``Conforme'' del laboratorio con la validación de Calidad y le costó encontrar la versión anterior del corte. Con dos ajustes, S2 lo hizo sin esa ayuda.\\
+Encuesta SUS & Qué tan fácil de usar les pareció el sistema. & 87,5 sobre 100 en promedio. La meta era 70.\\
+\end{longtable}
+}
+
+El semáforo de SST todavía no se ha probado con usuarios. Es la prueba que sigue y debe hacerla el responsable de SST de Loard.

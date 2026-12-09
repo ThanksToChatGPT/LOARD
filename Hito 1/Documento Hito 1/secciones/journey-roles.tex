@@ -1,0 +1,57 @@
+% Rol 3. Customer Journey Map y roles con los actores reales del sistema.
+
+\subsection{Recorrido de los usuarios y roles}
+\label{sec:journey}
+
+\providecommand{\expmal}{\textcolor{red!70!black}{\large$\bullet$}\,Mal}
+\providecommand{\expregular}{\textcolor{orange!85!black}{\large$\bullet$}\,Regular}
+
+En la primera versión mapeamos el recorrido del cliente petrolero y del residente, con etapas de cotización y compras. Chevron no usa el sistema y esas etapas salieron del alcance. Ahora mapeamos a quienes sí lo usan y viven los dos problemas: el ingeniero residente, Calidad y el responsable de SST (Tabla~\ref{tab:journey}). Los operarios tampoco usan el sistema: el residente o el supervisor registra su trabajo. La columna ``Cómo lo vive'' es nuestra valoración a partir de las conversaciones con Loard y de las pruebas RITE. No es una encuesta.
+
+{\small
+\begin{longtable}{@{}L{3.5cm}L{1.8cm}L{4.8cm}L{5.0cm}@{}}
+\caption{Recorrido de los usuarios del sistema.}\label{tab:journey}\\
+\toprule\rowcolor{docHead}\textbf{Etapa} & \textbf{Cómo lo vive} & \textbf{Qué le duele hoy} & \textbf{Qué le da el sistema}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Etapa} & \textbf{Cómo lo vive} & \textbf{Qué le duele hoy} & \textbf{Qué le da el sistema}\\\midrule\endhead
+\midrule\multicolumn{4}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+\rowcolor{docFill}\multicolumn{4}{@{}l}{\textbf{Ingeniero residente o supervisor}}\\
+Asigna la cuadrilla al frente. & \expmal & No sabe si alguien tiene un curso vencido hasta que lo detienen en la entrada. & Al asignar, el sistema bloquea a quien esté vencido (HU-M10).\\
+Anota lo que se hizo. & \expregular & Apuntes en papel y fotos sueltas en el celular. & Corte con actividades, personal y soportes en un solo formulario (HU-M02, HU-M03).\\
+Envía el corte. & \expmal & Lo manda por WhatsApp o Excel y no sabe si ya lo revisaron. & El corte queda guardado y con su estado a la vista (HU-M02).\\
+Corrige lo que pide el director. & \expregular & Las observaciones llegan por llamada y no queda claro qué cambió. & Devolución con observación escrita y versiones del corte (HU-M04).\\
+Entrega soportes para el dossier. & \expmal & Busca los archivos entre carpetas y copias. & Carga directa en la carpeta del checklist (HU-M06).\\
+\rowcolor{docFill}\multicolumn{4}{@{}l}{\textbf{Calidad}}\\
+Recibe el acta de facturación aceptada. & \expregular & Desde ese día tiene 10 días para entregar todo. & El tablero del dossier muestra los días que quedan (HU-M08).\\
+Reúne los soportes. & \expmal & Los busca entre 23.000 archivos, con copias ``v1'' y ``final''. & Documentos vigentes con búsqueda (HU-M05, HU-M06).\\
+Registra los ensayos NDT. & \expmal & Transcribe a mano los PDF del laboratorio. & Cada ensayo queda ligado a su junta con su PDF (HU-M07).\\
+Revisa qué falta y entrega. & \expregular & Los faltantes aparecen al final y el paquete se arma a mano. & Avance por carpeta y exportación en ZIP (HU-M08).\\
+\rowcolor{docFill}\multicolumn{4}{@{}l}{\textbf{Responsable de SST}}\\
+Recibe cursos y conceptos médicos. & \expregular & Llegan por correo y en papel, y se guardan en carpetas físicas. & Registro con soporte y fecha de vencimiento (HU-M09).\\
+Controla vencimientos. & \expmal & Revisa a mano una hoja de Excel, sin avisos. & Semáforo con avisos a 30 y 15 días (HU-M09).\\
+Cuida los datos médicos. & \expregular & El diagnóstico puede circular junto con el concepto. & El sistema guarda solo ``Apto'' o ``No apto'' (HU-M09).\\
+\end{longtable}
+}
+
+\paragraph{Dónde más duele.}
+El residente sufre al inicio, cuando asigna personal, y al final, cuando entrega soportes. Calidad sufre al buscar y transcribir. SST sufre al vigilar fechas sin avisos. Los tres momentos coinciden con los dos objetivos del problema.
+
+\paragraph{Roles de usuario.}
+El sistema tiene cinco roles. Cada uno ve solo los módulos que le corresponden y el servidor aplica las mismas reglas aunque alguien intente entrar por la dirección directa (Tabla~\ref{tab:roles}).
+
+{\small
+\begin{longtable}{@{}L{3.3cm}L{6.4cm}L{5.4cm}@{}}
+\caption{Roles del sistema y lo que puede hacer cada uno.}\label{tab:roles}\\
+\toprule\rowcolor{docHead}\textbf{Rol} & \textbf{Qué hace en el sistema} & \textbf{Límites}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Rol} & \textbf{Qué hace en el sistema} & \textbf{Límites}\\\midrule\endhead
+\midrule\multicolumn{3}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+Ingeniero residente & Registra cortes con personal, actividades y soportes. Sube soportes al dossier. También lo usan los supervisores. & Del personal solo ve si está habilitado. No ve cursos ni aptitud médica.\\
+Director de proyectos & Visa o devuelve cortes y consulta el tablero. & No modifica el dossier ni los registros de SST.\\
+Coordinación SIG y Calidad & Publica documentos vigentes, arma el checklist, registra ensayos NDT, exporta el dossier y consulta la bitácora. & No ve los registros de SST.\\
+Responsable de SST & Registra cursos y aptitud médica y sigue el semáforo de vencimientos. & Es el único rol que ve el detalle de SST. No guarda diagnósticos.\\
+Gerencia & Consulta cortes, dossier y tablero. & Solo consulta. No modifica registros.\\
+\end{longtable}
+}
+
+Quedan por fuera del sistema tres actores. Los operarios no lo usan porque el residente registra su trabajo. Chevron recibe el dossier exportado y no tiene cuenta. Los laboratorios envían los informes de ensayo en PDF y Calidad los carga.
