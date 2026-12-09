@@ -1,0 +1,72 @@
+% Rol 3. Resumen de la especificación. Reemplaza las 63 páginas de la primera versión.
+% El detalle completo está en el documento «Requerimientos del MVP» (rol 2).
+
+\section{Requerimientos del MVP}
+\label{sec:requerimientos}
+La primera versión de esta sección ocupaba 63 páginas: 49 requerimientos funcionales (RF), 30 no funcionales (RNF) y 37 historias de usuario que sumaban 175 puntos de esfuerzo. Incluía inventario, compras y cotizaciones, que después salieron del alcance. Aquí queda el resumen de lo que sí se construyó. Cada RF con su estado en el sistema y la revisión historia por historia están en el documento \emph{Requerimientos del MVP}.
+
+\subsection{Las 12 historias y quién las hizo}
+\label{sec:mvp-historias}
+El MVP quedó en 12 historias y 47 puntos. Ninguna pasa de 5 puntos, así que cada una cabe en un sprint. La Tabla~\ref{tab:mvp-historias} muestra los RF que cubre cada historia y quién la construyó en el Hito 2. Los 23 RF que siguen del Hito 1 conservan su código. El RF-50 es nuevo: el visado del corte no tenía un requerimiento propio.
+
+{\small
+\begin{longtable}{@{}L{1.5cm}L{5.3cm}L{1.4cm}L{3.0cm}L{3.1cm}@{}}
+\caption{Historias del MVP, requerimientos que cubren y responsables.}\label{tab:mvp-historias}\\
+\toprule\rowcolor{docHead}\textbf{Código} & \textbf{Historia} & \textbf{Puntos} & \textbf{RF} & \textbf{Hecha por}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Código} & \textbf{Historia} & \textbf{Puntos} & \textbf{RF} & \textbf{Hecha por}\\\midrule\endhead
+\midrule\multicolumn{5}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+HU-M01 & Iniciar sesión y ver solo lo del rol & 3 & RF-40, RF-41 & Juan David Peña\\
+HU-M02 & Registrar el corte de obra & 5 & RF-01, RF-02 & Juan David Peña\\
+HU-M03 & Adjuntar fotos y soportes al corte & 2 & RF-03 & Sebastián Gutiérrez\\
+HU-M04 & Visar o devolver el corte & 3 & RF-50 & Sebastián Gutiérrez\\
+HU-M05 & Publicar documentos vigentes y armar la checklist & 5 & RF-17, RF-36, RF-38 & Angel Inyena Pasuy\\
+HU-M06 & Cargar soportes y buscar documentos & 3 & RF-39 & Angel Inyena Pasuy\\
+HU-M07 & Registrar ensayos NDT ligados a una junta & 5 & RF-14 a RF-16 & Juan David Peña\\
+HU-M08 & Seguir el avance del dossier y exportarlo & 5 & RF-17, RF-18 & Juan David Peña\\
+HU-M09 & Registrar cursos y aptitud médica con semáforo & 5 & RF-41, RF-45 a RF-47, RF-49 & Jonathan López\\
+HU-M10 & Asignar personal al corte con bloqueo SST & 3 & RF-48 & Jonathan López\\
+HU-M11 & Consultar la bitácora de cambios & 3 & RF-43, RF-44 & Ronald Chávez\\
+HU-M12 & Consultar el tablero de avance & 5 & RF-06, RF-30, RF-31 & Ronald Chávez\\\midrule
+ & \textbf{Total} & \textbf{47} & & \\
+\end{longtable}
+}
+
+La trazabilidad completa, del requerimiento a la pantalla, al servicio de la API y a la tabla de la base de datos, está en el capítulo 1 de la entrega final.
+
+\subsection{Lo que quedó por fuera}
+Priorizamos con MoSCoW~\cite{dsdm-moscow}. Las 12 historias son \emph{Must}: sin ellas no se cumplen los dos objetivos del problema. Lo demás queda anotado para después.
+
+\begin{itemize}
+  \item \textbf{Should.} El corte mensual para descargar y entregar al cliente, la calificación de cada soldador, la hoja de vida de los equipos, los correos de aviso y pasar al sistema los documentos de Dropbox de los últimos tres años.
+  \item \textbf{Could.} Inspecciones SST sin señal en el celular, bloquear un documento mientras alguien lo edita y guardar lecciones aprendidas para la siguiente cotización.
+  \item \textbf{Won't por ahora.} Compras, cotizaciones, inventario, costos de mano de obra, análisis por cliente y firma manuscrita digitalizada.
+\end{itemize}
+
+\subsection{Requerimientos no funcionales en palabras sencillas}
+Los 30 RNF del Hito 1 eran técnicos y difíciles de leer. La Tabla~\ref{tab:mvp-rnf} deja los que más pesan en el MVP, con su estado real.
+
+{\small
+\begin{longtable}{@{}L{10.0cm}L{5.5cm}@{}}
+\caption{Requerimientos no funcionales del MVP y su estado.}\label{tab:mvp-rnf}\\
+\toprule\rowcolor{docHead}\textbf{El sistema debe} & \textbf{Estado hoy}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{El sistema debe} & \textbf{Estado hoy}\\\midrule\endhead
+\midrule\multicolumn{2}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+No mostrar diagnósticos médicos a nadie. Solo guarda si la persona está apta y hasta cuándo~\cite{res1843}. & Cumple.\\
+Dejar que cada perfil vea solo lo suyo. Si alguien abre otro módulo, el sistema no lo deja. & Cumple en la pantalla y en el servidor.\\
+Guardar las contraseñas protegidas, nunca tal cual. & Cumple. Falta el doble factor para Gerencia.\\
+Anotar cada cambio con quién, cuándo y por qué, sin que esa nota se pueda borrar. & Cumple.\\
+No perder lo escrito si se va la señal mientras se llena un corte. & Parcial. Queda un borrador en el navegador. El envío automático va en la versión 2.\\
+Funcionar en Chrome o Edge desde el computador de la obra y también desde el celular. & Cumple.\\
+Recibir en el dossier PDF de hasta 15~MB y descargarlo como un ZIP con las seis carpetas. & Cumple.\\
+Guardar los registros de SST por lo menos 20 años~\cite{decreto1072}. & Pendiente. Hoy nada se borra, pero falta la política escrita.\\
+Usar los datos personales solo para lo necesario~\cite{ley1581}. & Parcial. Falta el aviso de privacidad.\\
+Guardar un corte en menos de 2 segundos con buena conexión. & Pendiente de medir en el piloto.\\
+\end{longtable}
+}
+
+\subsection{Cómo sabemos que se cumplen}
+Cada historia se revisó con INVEST: es independiente, se puede negociar, aporta valor, se puede estimar, es pequeña y se puede probar. Las reglas de cada una tienen pruebas automáticas en el frontend y en el backend, y cada historia se probó en el navegador con la cuenta de su rol.
+
+En la validación RITE del Hito 2 se probaron con usuarios el corte, el visado, los soportes del dossier, los ensayos NDT y el tablero. El semáforo de SST y la bitácora todavía no se han probado con usuarios.
