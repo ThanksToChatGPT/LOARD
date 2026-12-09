@@ -88,7 +88,7 @@ describe('rechazo del servidor por personal no habilitado', () => {
       blocked_workers: [{ worker: '2', status: 'Vencido', reason: 'Bloqueado: Aptitud médica venció hace 1 día(s).' }],
     });
     expect(mensajeGuardado(error, id => (id === '2' ? 'Laura Torres' : undefined)))
-      .toBe('El servidor bloqueó el corte porque hay personal no habilitado por SST: Laura Torres (Aptitud médica venció hace 1 día(s)). Quítalo de la lista y vuelve a guardar.');
+      .toBe('El servidor bloqueó el corte porque hay personal no habilitado por SST: Laura Torres (Aptitud médica venció hace 1 día). Quítalo de la lista y vuelve a guardar.');
   });
   it('los demás errores conservan el mensaje del servidor', () => {
     expect(mensajeGuardado(new ApiError(409, 'El registro cambió mientras trabajabas.'), () => undefined)).toBe('El registro cambió mientras trabajabas.');

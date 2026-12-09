@@ -130,6 +130,9 @@ export function FichaTrabajador() {
             {faltantes.join(', ')}. Registra el certificado para habilitar al trabajador.
           </Banner>
         )}
+        {vigentes.length === 0 && faltantes.length === 0 && (
+          <p className="text-body-md text-on-surface-muted">Sin cursos registrados. Usa «Registrar curso» para agregar el primero.</p>
+        )}
         <ul className="flex flex-col gap-gutter-sm">
           {vigentes.map((c) => {
             const estado = calcularEstadoSST(c.vencimiento, HOY_SST);

@@ -74,6 +74,11 @@ export function plural(cantidad: number, singular: string, pluralTexto: string):
   return `${cantidad} ${cantidad === 1 ? singular : pluralTexto}`;
 }
 
+/** El servidor escribe «1 día(s)»; en pantalla va «1 día» o «3 días». */
+export function pluralDias(texto: string): string {
+  return texto.replace(/(\d+) día\(s\)/g, (_, n: string) => `${n} ${n === '1' ? 'día' : 'días'}`);
+}
+
 /** 1144082315 → «1.144.082.315» */
 export function formatoCedula(cedula: string): string {
   return cedula.replace(/\B(?=(\d{3})+(?!\d))/g, '.');

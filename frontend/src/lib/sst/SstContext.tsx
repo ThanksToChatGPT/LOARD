@@ -4,6 +4,7 @@ import { useAuth } from '@/features/acceso/Auth';
 import { api } from '@/lib/api/cliente';
 import { useProyecto } from '@/lib/api/Proyecto';
 import { ESTADOS_SST, type EstadoSST } from '@/lib/estados';
+import { pluralDias } from '@/lib/formato';
 import { evaluar, type EvaluacionSST } from './evaluacion';
 import { HOY_SST } from './fechas';
 import { TIPOS_CURSO, type Aptitud, type Certificado, type Curso, type TipoCurso, type Trabajador } from './tipos';
@@ -95,11 +96,12 @@ export function aptitudDesdeApi(datos: AptitudApi, trabajadorId: string, autor: 
  */
 export function evaluacionDesdeResumen(datos: ResumenApi): EvaluacionSST {
   const estado: EstadoSST = esEstado(datos.estado) ? datos.estado : datos.asignable ? 'Habilitado' : 'No Habilitado';
+  const motivo = pluralDias(datos.motivo);
   const principal = {
     clave: 'servidor', etiqueta: 'Habilitación SST', estado, dias: datos.dias_restantes ?? undefined,
-    vencimiento: datos.vencimiento ?? undefined, causa: datos.motivo.replace(/^Bloqueado:\s*/, ''),
+    vencimiento: datos.vencimiento ?? undefined, causa: motivo.replace(/^Bloqueado:\s*/, ''),
   };
-  return { estado, principal, otrosEnAlerta: [], motivo: datos.motivo.replace(/\.$/, ''), items: [principal] };
+  return { estado, principal, otrosEnAlerta: [], motivo: motivo.replace(/\.$/, ''), items: [principal] };
 }
 
 /**
