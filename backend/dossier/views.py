@@ -104,7 +104,8 @@ class DocumentHistoryView(ProjectAPIView):
     def get(self, request, project_id, document_id):
         project = self.project(project_id, QUALITY)
         document = get_object_or_404(SIGDocument, project=project, pk=document_id)
-        versions = SIGDocument.objects.filter(project=project, code=document.code)
+        # El id desempata dos versiones publicadas en el mismo instante: la vigente siempre va primero.
+        versions = SIGDocument.objects.filter(project=project, code=document.code).order_by("-created_at", "-pk")
         return Response(SIGDocumentSerializer(versions, many=True).data)
 
 
