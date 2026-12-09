@@ -84,4 +84,6 @@ export function useAuth() {
   return value;
 }
 
-export function rutaInicial(usuario: Usuario) { return usuario.rol === 'sst' ? '/sst' : '/cortes'; }
+/** Módulo principal de cada perfil: lo que abre al iniciar sesión. */
+const INICIO: Record<Rol, string> = { residente: '/cortes', director: '/cortes', calidad: '/dossier', sst: '/sst', gerencia: '/dashboard' };
+export function rutaInicial(usuario: Usuario) { return INICIO[usuario.rol]; }

@@ -4,7 +4,7 @@ import { Banner, Button, DateField, FileUpload, PageHeader, Select, StatusBadge,
 import { useAuth } from '@/features/acceso/Auth';
 import { HOY_SST } from '@/lib/sst/fechas';
 import { useSst } from '@/lib/sst/SstContext';
-import { formatoFechaHora } from '@/lib/formato';
+import { formatoFecha, formatoFechaHora } from '@/lib/formato';
 import { DetalleItem } from './DetalleItem';
 import { useDossier } from './DossierContext';
 import { PestanasDossier } from './DossierLayout';
@@ -31,9 +31,9 @@ export function EnsayosNdt() {
       {ensayos.map(ensayo => {
         const item = dossier.items.find(i => i.id === ensayo.itemId);
         return <article key={ensayo.id} className="card flex flex-col gap-gutter-md p-gutter-md tablet:flex-row tablet:items-center">
-          <div className="min-w-0 flex-1 break-words"><h2 className="text-title-lg">Junta {ensayo.junta} · {ensayo.informe}</h2>
-            <p className="text-body-md">{ensayo.tipo} · {ensayo.laboratorio}</p>
-            <p className="text-body-sm text-on-surface-muted">Ensayado: {ensayo.fechaEnsayo} · Registrado por {ensayo.registradoPor} · {formatoFechaHora(new Date(ensayo.fechaRegistro))}</p>
+          <div className="min-w-0 flex-1 break-words"><h2 className="text-title-lg">Junta {ensayo.junta}{ensayo.informe ? ` · ${ensayo.informe}` : ' · Informe sin número'}</h2>
+            <p className="text-body-md">{[ensayo.tipo, ensayo.laboratorio].filter(Boolean).join(' · ')}</p>
+            <p className="text-body-sm text-on-surface-muted">Ensayado: {ensayo.fechaEnsayo ? formatoFecha(ensayo.fechaEnsayo) : 'sin fecha'} · Registrado por {ensayo.registradoPor} · {formatoFechaHora(new Date(ensayo.fechaRegistro))}</p>
             <p className={`text-body-md ${ensayo.resultado === 'No conforme' ? 'text-error' : 'text-success'}`}>Resultado del laboratorio: {ensayo.resultado}</p>
             {ensayo.resultado === 'No conforme' && <p className="text-body-sm">Requiere tratamiento de la junta. Validar el documento no habilita la soldadura.</p>}
           </div>

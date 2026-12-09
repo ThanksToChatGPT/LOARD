@@ -16,6 +16,8 @@ describe('usuario de la sesión', () => {
   it('cada perfil abre su módulo', () => {
     expect(rutaInicial(usuarioDesdeApi({ id: 1, email: 'a', name: 'a', role: 'sst' }))).toBe('/sst');
     expect(rutaInicial(usuarioDesdeApi({ id: 1, email: 'a', name: 'a', role: 'resident' }))).toBe('/cortes');
+    expect(rutaInicial(usuarioDesdeApi({ id: 1, email: 'a', name: 'a', role: 'quality' }))).toBe('/dossier');
+    expect(rutaInicial(usuarioDesdeApi({ id: 1, email: 'a', name: 'a', role: 'management' }))).toBe('/dashboard');
   });
   it('nombra el cargo de los roles internos', () => {
     expect(['resident', 'director', 'quality', 'sst', 'management', 'otro'].map(etiquetaRolApi)).toEqual([

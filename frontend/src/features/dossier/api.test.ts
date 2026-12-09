@@ -22,7 +22,7 @@ describe('documentos del SIG', () => {
       archivo: { nombre: 'GT-FR64-v3.pdf' } });
   });
   it('las versiones del historial llegan con nombres internos y se traducen igual', () => {
-    const v = versionDesdeApi({ id: 2, project: 1, code: 'GT-FR64', name: 'Libro de tubería', version: 2, folder: 4, note: 'Cambio de formato',
+    const v = versionDesdeApi({ id: 2, project: 1, code: 'GT-FR64', name: 'Libro de tubería', version: '2', folder: 4, note: 'Cambio de formato',
       current: false, created_at: '2026-10-01T10:00:00Z', author: 99 }, nombres);
     expect(v).toMatchObject({ vigente: false, version: 2, carpeta: 4, publicadoPor: 'Coordinación SIG / Calidad' });
   });

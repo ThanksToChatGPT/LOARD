@@ -3,13 +3,14 @@ import { useNavigate } from 'react-router';
 import { Banner, Button, DateField, Dialog, PageHeader, ProgressBar, Select, StatusBadge, TextField } from '@/components';
 import { useAuth } from '@/features/acceso/Auth';
 import { CARPETAS_DOSSIER } from '@/lib/constantes';
+import { formatoFecha } from '@/lib/formato';
 import { HOY_SST } from '@/lib/sst/fechas';
 import { useSst } from '@/lib/sst/SstContext';
 import { useDossier } from './DossierContext';
 import { useCargasDossier } from './CargasDossier';
 import { DetalleItem } from './DetalleItem';
 import { PestanasDossier } from './DossierLayout';
-import { avanceCarpeta, itemsActivos, validarActa } from './modelo';
+import { avanceCarpeta, itemsActivos, tieneEvidencia, validarActa } from './modelo';
 import { bloqueoEntrega, plazoDossier } from './entrega';
 import { useProyecto } from '@/lib/api/Proyecto';
 
@@ -32,7 +33,7 @@ export function AvanceDossier() {
   const [errorExportar, setErrorExportar] = useState('');
   const total = avanceCarpeta(dossier.items);
   const plazo = plazoDossier(dossier.acta?.aceptada);
-  const pendientes = itemsActivos(dossier.items).filter(i => i.estado !== 'Validado' || !i.soporte).filter(i => !carpeta || i.carpeta === Number(carpeta));
+  const pendientes = itemsActivos(dossier.items).filter(i => i.estado !== 'Validado').filter(i => !carpeta || i.carpeta === Number(carpeta));
   const transicion = porValidar.length > 0 || cargas.length > 0;
   const bloqueo = error || (transicion ? 'Espera a que terminen las cargas y se confirmen las validaciones.' : bloqueoEntrega(dossier));
   async function exportar(definitivo: boolean) {
@@ -48,15 +49,15 @@ export function AvanceDossier() {
   }
   return <div className="grid-page gap-y-gutter-lg">
     <PestanasDossier />
-    <PageHeader className="col-span-full" title="Avance y entrega del dossier" description={`Control de las seis carpetas contractuales · ${proyecto ? `${proyecto.codigo} · ${proyecto.nombre}` : 'tu proyecto'}`} meta={`HU-M08 · Fecha de hoy: ${HOY_SST}`} />
+    <PageHeader className="col-span-full" title="Avance y entrega del dossier" description={`Control de las seis carpetas contractuales · ${proyecto ? `${proyecto.codigo} · ${proyecto.nombre}` : 'tu proyecto'}`} meta={`HU-M08 · Fecha de hoy: ${formatoFecha(HOY_SST)}`} />
     {error && <div className="col-span-full"><Banner tone="error">{error}</Banner></div>}
     {cargando && <p role="status" className="col-span-full text-body-md text-on-surface-muted">Consultando el avance del dossier…</p>}
     <section className="card col-span-full flex flex-col gap-gutter-md p-gutter-lg">
       <div className="flex flex-wrap items-center justify-between gap-gutter-md"><div><h2 className="text-headline-sm">Plazo contractual · 10 días calendario</h2>
-        <p className="text-body-md">{dossier.acta ? `${dossier.acta.numero} · Aceptada el ${dossier.acta.aceptada}` : 'Sin acta de facturación aceptada. Calidad debe registrar la referencia y la fecha.'}</p></div>
+        <p className="text-body-md">{dossier.acta ? [dossier.acta.numero, `Aceptada el ${formatoFecha(dossier.acta.aceptada)}`].filter(Boolean).join(' · ') : 'Sin acta de facturación aceptada. Calidad debe registrar la referencia y la fecha.'}</p></div>
         {usuario?.rol === 'calidad' && <Button variant="secondary" onClick={() => { setNumero(dossier.acta?.numero ?? ''); setAceptada(dossier.acta?.aceptada ?? ''); setErrorActa(''); setEditando(true); }}>{dossier.acta ? 'Editar aceptación del acta' : 'Registrar acta aceptada'}</Button>}
       </div>
-      {plazo && <Banner tone={plazo.vencido ? 'error' : plazo.dias <= 3 ? 'warning' : 'info'} title={plazo.vencido ? `Plazo vencido hace ${-plazo.dias} ${plazo.dias === -1 ? 'día' : 'días'}` : plazo.dias === 0 ? 'El plazo vence hoy' : `${plazo.dias} ${plazo.dias === 1 ? 'día restante' : 'días restantes'}`}>Fecha límite: {plazo.limite}. Se cuentan fines de semana y festivos. {plazo.vencido && 'Completa y entrega el dossier; el vencimiento se mantiene visible.'}</Banner>}
+      {plazo && <Banner tone={plazo.vencido ? 'error' : plazo.dias <= 3 ? 'warning' : 'info'} title={plazo.vencido ? `Plazo vencido hace ${-plazo.dias} ${plazo.dias === -1 ? 'día' : 'días'}` : plazo.dias === 0 ? 'El plazo vence hoy' : `${plazo.dias} ${plazo.dias === 1 ? 'día restante' : 'días restantes'}`}>Fecha límite: {formatoFecha(plazo.limite)}. Se cuentan fines de semana y festivos. {plazo.vencido && 'Completa y entrega el dossier; el vencimiento se mantiene visible.'}</Banner>}
     </section>
     <section className="card col-span-full flex flex-col gap-gutter-md p-gutter-lg">
       <h2 className="text-headline-sm">{total.porcentaje}% validado</h2>
@@ -75,7 +76,7 @@ export function AvanceDossier() {
       <Select label="Carpeta" value={carpeta} placeholder="Todas las carpetas" options={CARPETAS_DOSSIER.map(c => ({ value: String(c.numero), label: `${c.numero}. ${c.nombre}` }))} onChange={e => setCarpeta(e.target.value)} />
       {carpeta && <Button variant="ghost" onClick={() => setCarpeta('')}>Ver todas las carpetas</Button>}
       {!pendientes.length ? <p className="text-success">No hay requisitos sin validar en esta selección.</p> : <ul className="flex flex-col gap-gutter-sm">{pendientes.map(i => <li key={i.id} className="flex flex-col gap-gutter-sm rounded border border-outline-variant p-gutter-md tablet:flex-row tablet:items-center">
-        <div className="min-w-0 flex-1 break-words"><p className="text-title-md">Carpeta {i.carpeta} · {i.nombre}</p><p className="text-body-sm text-on-surface-muted">{i.observacion ?? (i.soporte ? 'Esperando revisión de Calidad.' : 'Falta el soporte PDF.')}</p></div><StatusBadge estado={i.estado} /><Button variant="secondary" onClick={() => setItemId(i.id)}>Abrir requisito</Button>
+        <div className="min-w-0 flex-1 break-words"><p className="text-title-md">Carpeta {i.carpeta} · {i.nombre}</p><p className="text-body-sm text-on-surface-muted">{i.observacion ?? (tieneEvidencia(i, dossier.ensayos) ? 'Esperando revisión de Calidad.' : 'Falta el soporte PDF.')}</p></div><StatusBadge estado={i.estado} /><Button variant="secondary" onClick={() => setItemId(i.id)}>Abrir requisito</Button>
       </li>)}</ul>}
     </section>
     <section className="card col-span-full flex flex-col gap-gutter-md p-gutter-lg">
@@ -104,7 +105,7 @@ export function AvanceDossier() {
         {errorActa && <Banner tone="error">{errorActa}</Banner>}
         <TextField label="Referencia del acta" required maxLength={120} value={numero} onChange={e => setNumero(e.target.value)} />
         <DateField label="Fecha de aceptación" required max={HOY_SST} value={aceptada} onChange={e => setAceptada(e.target.value)} />
-        <p className="text-body-sm">Fecha de hoy: {HOY_SST}. El día diez se incluye completo en el plazo.</p>
+        <p className="text-body-sm">Fecha de hoy: {formatoFecha(HOY_SST)}. El día diez se incluye completo en el plazo.</p>
       </form>
     </Dialog>
   </div>;

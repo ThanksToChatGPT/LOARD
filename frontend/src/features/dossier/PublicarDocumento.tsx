@@ -24,7 +24,8 @@ export function PublicarDocumento() {
   const toast = useToast();
   const vigentes = documentosVigentes(dossier.documentos);
   // «Nueva versión» desde la lista llega con el código: se proponen sus datos y la versión siguiente.
-  const [base] = useState(() => vigentes.find(d => d.codigo === normalizarCodigo(params.get('codigo') ?? '')));
+  const delEnlace = vigentes.find(d => d.codigo === normalizarCodigo(params.get('codigo') ?? ''));
+  const [base] = useState(() => delEnlace);
   const [codigo, setCodigo] = useState(base?.codigo ?? '');
   const [nombre, setNombre] = useState(base?.nombre ?? '');
   const [version, setVersion] = useState(base ? String(base.version + 1) : '1');
@@ -37,6 +38,18 @@ export function PublicarDocumento() {
   const carga = cargas.at(0);
 
   const vigente = vigentes.find(d => d.codigo === normalizarCodigo(codigo));
+
+  // Si la página se abrió directamente, los documentos llegan después: se completa el formulario al recibirlos.
+  const [prellenado, setPrellenado] = useState(base != null);
+  useEffect(() => {
+    if (prellenado || !delEnlace) return;
+    setPrellenado(true);
+    if (codigo.trim()) return;
+    setCodigo(delEnlace.codigo);
+    setNombre(delEnlace.nombre);
+    setVersion(String(delEnlace.version + 1));
+    setCarpeta(String(delEnlace.carpeta));
+  }, [prellenado, delEnlace, codigo]);
 
   /** Pone o retira el mensaje de un campo. Al corregir el campo, su error desaparece. */
   const ponerError = (campo: keyof ErroresDocumento, mensaje?: string) => setErrores(actuales => ({ ...actuales, [campo]: mensaje }));

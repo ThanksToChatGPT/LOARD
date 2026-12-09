@@ -68,7 +68,7 @@ describe('HU-M05 · estructura de la checklist', () => {
 describe('HU-M06 · revisión y búsqueda', () => {
   const dossier = dossierDePrueba();
   it('solo se decide sobre un soporte cargado y sin revisar', () => {
-    expect(dossier.items.filter(puedeDecidir).map(i => i.id)).toEqual(['12']);
+    expect(dossier.items.filter(i => puedeDecidir(i)).map(i => i.id)).toEqual(['12']);
   });
   it('el estado de un documento es el más atrasado de sus requisitos', () => {
     expect(estadoEnChecklist(dossier.items, 'GT-FR64')).toEqual({ estado: 'Observado', requisitos: 2 });
@@ -101,4 +101,9 @@ describe('HU-M07 y HU-M08 · ensayos y acta', () => {
     expect(validarActa('ACTA-07', enDias(2))).toBe('Selecciona una fecha de aceptación válida, hasta hoy.');
   });
   it('un requisito pendiente no tiene soporte que revisar', () => expect(puedeDecidir(requisito('99', 2, 'Acta', 'Pendiente'))).toBe(false));
+  it('en la Carpeta 4 el reporte NDT asociado sirve de evidencia para revisar', () => {
+    const sinSoporte = { ...requisito('14', 4, 'Radiografía de junta', 'Archivo Cargado'), soporte: undefined };
+    expect(puedeDecidir(sinSoporte)).toBe(false);
+    expect(puedeDecidir(sinSoporte, [{ ...dossier.ensayos[0], itemId: '14' }])).toBe(true);
+  });
 });

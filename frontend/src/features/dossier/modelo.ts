@@ -202,7 +202,13 @@ export function validarItem(dossier: Pick<Dossier, 'items' | 'documentos'>, dato
 export type DecisionItem = Extract<EstadoRequisito, 'Validado' | 'Observado'>;
 
 /** El servidor solo admite validar u observar un requisito con archivo cargado y sin revisar. */
-export const puedeDecidir = (item: ItemChecklist) => item.estado === 'Archivo Cargado' && item.soporte != null;
+/** Reportes NDT asociados a un requisito de la Carpeta 4: también sirven de evidencia (HU-M07). */
+export const ensayosDe = (ensayos: EnsayoNdt[], itemId: string) => ensayos.filter(e => e.itemId === itemId);
+/** El requisito tiene algo que revisar: su soporte PDF o un reporte NDT asociado. */
+export const tieneEvidencia = (item: ItemChecklist, ensayos: EnsayoNdt[] = []) => item.soporte != null || ensayosDe(ensayos, item.id).length > 0;
+/** Se decide sobre un requisito con evidencia cargada y sin revisar: soporte PDF o reporte NDT (HU-M06). */
+export const puedeDecidir = (item: ItemChecklist, ensayos: EnsayoNdt[] = []) =>
+  item.estado === 'Archivo Cargado' && tieneEvidencia(item, ensayos);
 
 /* ───────────────── HU-M06 · Búsqueda de documentos vigentes ───────────────── */
 

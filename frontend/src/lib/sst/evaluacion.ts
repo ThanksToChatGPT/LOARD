@@ -95,7 +95,9 @@ export function evaluar(
       causa: 'concepto No Habilitado',
     });
   } else {
-    items.push(itemPorVencimiento('aptitud', ETIQUETA_APTITUD, aptitud.vencimiento, hoy));
+    const item = itemPorVencimiento('aptitud', ETIQUETA_APTITUD, aptitud.vencimiento, hoy);
+    // «Aptitud médica» es femenino: «vencida hace 1 día».
+    items.push({ ...item, causa: item.causa.replace(/^vencido/, 'vencida') });
   }
 
   const ordenados = [...items].sort(compararItems);
@@ -155,7 +157,7 @@ function describirRegistro(r: { curso?: Curso; aptitud?: Aptitud }, cursos: Curs
     const anterior = c.reemplazaA ? cursos.find((x) => x.id === c.reemplazaA) : undefined;
     const base = `${c.tipo} (${c.entidad}), vigente hasta el ${formatoFecha(c.vencimiento)}. Certificado: ${c.certificado.nombre}`;
     return anterior
-      ? `Corrección: registró de nuevo el curso ${base}. Reemplaza el registro del ${formatoFecha(anterior.registradoEn)}.`
+      ? `Registró de nuevo el curso ${base}. Reemplaza el registro del ${formatoFecha(anterior.registradoEn)}.`
       : `Registró el curso ${base}.`;
   }
   const a = r.aptitud!;

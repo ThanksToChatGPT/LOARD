@@ -18,6 +18,7 @@ export function plazoDossier(aceptada?: string, hoy = HOY_SST) {
 export function bloqueoEntrega(dossier: Dossier): string | null {
   if (!dossier.acta || !plazoDossier(dossier.acta.aceptada)) return 'Registra la aceptación del acta de facturación.';
   if (CARPETAS_DOSSIER.some(c => !itemsActivos(dossier.items, c.numero).length)) return 'Las seis carpetas deben tener al menos un requisito.';
-  const faltan = itemsActivos(dossier.items).filter(i => i.estado !== 'Validado' || !i.soporte).length;
-  return faltan ? `Faltan ${faltan} requisitos con soporte validado para habilitar el cierre.` : null;
+  // Igual que el servidor: un requisito validado ya tuvo su evidencia revisada (soporte PDF o reporte NDT).
+  const faltan = itemsActivos(dossier.items).filter(i => i.estado !== 'Validado').length;
+  return faltan ? `${faltan === 1 ? 'Falta 1 requisito' : `Faltan ${faltan} requisitos`} por validar para habilitar el cierre.` : null;
 }

@@ -97,7 +97,9 @@ export function Tablero() {
             <p className="text-headline-md tabular-nums">{porcentaje(f?.total ? f.percent : null)}</p>
             {f && f.total > 0 && <ProgressBar label={`Validación de carpeta ${c.numero}`} value={f.percent} tone="success" />}
             <p className="text-body-sm tabular-nums text-on-surface-muted">{f?.validated ?? 0} de {f?.total ?? 0} validados</p>
-            <Button variant="secondary" className="mt-auto" aria-label={`Ver requisitos sin validar de carpeta ${c.numero}`} onClick={() => setCarpeta(c.numero)}>Ver pendientes</Button>
+            {f && f.total > f.validated
+              ? <Button variant="secondary" className="mt-auto" aria-label={`Ver requisitos sin validar de carpeta ${c.numero}`} onClick={() => setCarpeta(c.numero)}>Ver pendientes</Button>
+              : <p className="mt-auto text-body-sm text-on-surface-muted">{f?.total ? 'Sin pendientes: todo validado.' : 'Calidad aún no define requisitos.'}</p>}
           </article>; })}
         </div>
       </section>

@@ -64,6 +64,8 @@ export function formatoFechaHora(fecha: Date): string {
 
 /** Tamaño de archivo en MB con un decimal: «2,4 MB». */
 export function formatoMB(bytes: number): string {
+  // Debajo de 0,1 MB se muestra en KB para no leer «0,0 MB».
+  if (bytes < 104_858) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / 1_048_576).toFixed(1).replace('.', ',')} MB`;
 }
 

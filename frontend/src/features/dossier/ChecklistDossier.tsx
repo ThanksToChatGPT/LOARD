@@ -13,7 +13,7 @@ import { DetalleItem } from './DetalleItem';
 import { useDossier } from './DossierContext';
 import { PestanasDossier } from './DossierLayout';
 import {
-  avanceCarpeta, documentosVigentes, itemsActivos, puedeCargar, puedeEstructurar, puedeRevisar, validarItem, type ItemChecklist,
+  avanceCarpeta, documentosVigentes, ensayosDe, itemsActivos, puedeCargar, puedeEstructurar, puedeRevisar, validarItem, type EnsayoNdt, type ItemChecklist,
 } from './modelo';
 import type { Carga } from './useCargas';
 import { useProyecto } from '@/lib/api/Proyecto';
@@ -25,6 +25,13 @@ const SIN_SENAL = 'Necesitas conexión para cambiar la checklist.';
 const idCarpeta = (numero: number) => `carpeta-${numero}`;
 
 /** Texto del botón de cada requisito: nombra la tarea que le corresponde al perfil. */
+/** Qué respalda el requisito: su soporte PDF o, en la Carpeta 4, los reportes NDT asociados. */
+function evidencia(item: ItemChecklist, ensayos: EnsayoNdt[]): string {
+  if (item.soporte) return item.soporte.nombre;
+  const reportes = ensayosDe(ensayos, item.id);
+  return reportes.length ? `Reporte NDT: ${reportes.map(e => e.informe || `junta ${e.junta}`).join(', ')}` : 'Sin soporte';
+}
+
 function accionDe(item: ItemChecklist, usuario: Usuario | null): string {
   if (puedeRevisar(usuario) && item.estado === 'Archivo Cargado') return 'Revisar soporte';
   if (puedeCargar(usuario) && item.estado === 'Pendiente') return 'Cargar soporte';
@@ -107,7 +114,7 @@ export function ChecklistDossier() {
                       <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
                         <p className="break-words text-title-md">{item.nombre}</p>
                         <p className="break-words text-body-sm text-on-surface-muted">
-                          {[item.detalle, documento && `Documento ${documento.codigo} v${documento.version}`, item.soporte?.nombre ?? 'Sin soporte'].filter(Boolean).join(' · ')}
+                          {[item.detalle, documento && `Documento ${documento.codigo} v${documento.version}`, evidencia(item, dossier.ensayos)].filter(Boolean).join(' · ')}
                         </p>
                         {item.estado === 'Observado' && item.observacion && <p className="break-words text-body-sm text-warning">Observación: «{item.observacion}»</p>}
                         {carga && <AvisoCarga carga={carga} />}

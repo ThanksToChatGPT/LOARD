@@ -41,8 +41,8 @@ const ROLES_CON_CORTES = new Set(['residente', 'director', 'calidad', 'gerencia'
 export function mensajeGuardado(error: unknown, nombres: (id: string) => string | undefined): string {
   if (error instanceof ApiError && error.datos && typeof error.datos === 'object' && 'blocked_workers' in error.datos &&
       Array.isArray(error.datos.blocked_workers)) {
-    const detalle = (error.datos.blocked_workers as { worker: number; reason?: string }[])
-      .map(b => `${nombres(String(b.worker)) ?? `Trabajador ${b.worker}`} (${(b.reason ?? 'no habilitado').replace(/^Bloqueado:\s*/, '')})`);
+    const detalle = (error.datos.blocked_workers as { worker: number | string; reason?: string }[])
+      .map(b => `${nombres(String(b.worker)) ?? `Trabajador ${b.worker}`} (${(b.reason ?? 'no habilitado').replace(/^Bloqueado:\s*/, '').replace(/\.$/, '')})`);
     return `El servidor bloqueó el corte porque hay personal no habilitado por SST: ${detalle.join('; ')}. Quítalo de la lista y vuelve a guardar.`;
   }
   return error instanceof Error ? error.message : 'No se pudo guardar el corte. Intenta de nuevo.';

@@ -8,12 +8,13 @@ import type { EstadoRequisito } from '@/lib/estados';
 import type { DocumentoSig, EnsayoNdt, EventoItem, ItemChecklist, Junta } from './modelo';
 
 export interface DocumentoApi {
-  id: number; proyecto_id: number; codigo: string; nombre: string; version: number; carpeta: number;
+  /** El servidor guarda la versión como texto («1», «2»). */
+  id: number; proyecto_id: number; codigo: string; nombre: string; version: number | string; carpeta: number;
   nota: string; vigente: boolean; fecha: string; autor_id: number;
 }
 /** Historial de versiones: ruta del Módulo IV en inglés, sin traducir. */
 export interface DocumentoHistorialApi {
-  id: number; project: number; code: string; name: string; version: number; folder: number;
+  id: number; project: number; code: string; name: string; version: number | string; folder: number;
   note: string; current: boolean; created_at: string; author: number;
 }
 export interface SoporteRequisitoApi { id: number; requisito_id: number; autor_id: number; fecha: string }
@@ -55,7 +56,7 @@ export const rutaArchivo = (proyecto: number, tipo: 'sig' | 'supports' | 'ndt', 
 
 export function documentoDesdeApi(d: DocumentoApi, proyecto: number, nombres: Nombres): DocumentoSig {
   return {
-    id: String(d.id), codigo: d.codigo, nombre: d.nombre, version: d.version, carpeta: d.carpeta, vigente: d.vigente,
+    id: String(d.id), codigo: d.codigo, nombre: d.nombre, version: Number(d.version) || 0, carpeta: d.carpeta, vigente: d.vigente,
     nota: d.nota || 'Versión inicial del documento.', archivo: { nombre: `${d.codigo}-v${d.version}.pdf` }, ruta: rutaArchivo(proyecto, 'sig', d.id),
     publicadoPor: nombre(nombres, d.autor_id, 'Coordinación SIG / Calidad'), rol: 'Coordinación SIG / Calidad', fecha: d.fecha,
   };

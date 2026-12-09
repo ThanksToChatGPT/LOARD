@@ -260,7 +260,8 @@ export function FichaTrabajador() {
                     <li key={c.id} className="flex flex-col gap-gutter-xs rounded-md border border-outline-variant p-3">
                       <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
                         <span className="text-title-md">{c.tipo}</span>
-                        <Badge tone="neutral">{c.id === nuevo?.reemplazaA ? 'Corregido' : 'Renovado'}</Badge>
+                        {/* El servidor enlaza todo registro nuevo con el anterior del mismo tipo, sea renovación o corrección. */}
+                        <Badge tone="neutral">Reemplazado</Badge>
                       </div>
                       <p className="text-body-sm tabular-nums text-on-surface-muted">
                         Vencía el {formatoFecha(c.vencimiento)} · registrado el {formatoFechaHora(c.registradoEn)}

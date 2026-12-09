@@ -61,7 +61,7 @@ export function DialogoObservacion({
       footer={<>
         <Button variant="secondary" className="self-start" blocked={enviando} blockedReason="Espera a que termine el registro." onClick={onClose}>Cancelar</Button>
         <Button variant="warning" loading={enviando} loadingText={loadingText} blocked={motivo != null} blockedReason={motivo}
-          onClick={() => onConfirm(texto)}>{confirmLabel}</Button>
+          onClick={() => onConfirm(texto.replace(/\s+/g, ' ').trim())}>{confirmLabel}</Button>
       </>}
     >
       {error && <Banner tone="error">{error}</Banner>}

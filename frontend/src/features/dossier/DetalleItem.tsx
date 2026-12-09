@@ -3,14 +3,14 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Banner, Button, Chip, Dialog, Drawer, FileUpload, StatusBadge, TextArea, Timeline, UploadItem, useToast } from '@/components';
 import { useAuth } from '@/features/acceso/Auth';
 import { CARPETAS_DOSSIER, OBSERVACION_MIN_CARACTERES } from '@/lib/constantes';
-import { formatoFechaHora, plural } from '@/lib/formato';
+import { formatoFecha, formatoFechaHora, plural } from '@/lib/formato';
 import { descargar, guardarDescarga } from '@/lib/api/cliente';
 import { useSst } from '@/lib/sst/SstContext';
 import { useCargasDossier } from './CargasDossier';
 import { useDossier } from './DossierContext';
 import {
-  CAUSAS_OBSERVACION, PDF_AYUDA, formatoTamano, puedeCargar, puedeDecidir, puedeMonitorear, puedeRevisar, validarPdf,
-  type ItemChecklist, type SoporteItem,
+  CAUSAS_OBSERVACION, PDF_AYUDA, ensayosDe, formatoTamano, puedeCargar, puedeDecidir, puedeMonitorear, puedeRevisar, validarPdf,
+  type EnsayoNdt, type ItemChecklist, type SoporteItem,
 } from './modelo';
 
 /**
@@ -55,10 +55,11 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
   const enPlazo = i != null && porValidar.includes(i.id);
   const puedeSubir = puedeCargar(usuario);
   // El servidor solo admite decidir sobre un soporte cargado y sin revisar (HU-M06).
-  const revisor = puedeRevisar(usuario) && i != null && (puedeDecidir(i) || enPlazo);
+  const ensayos = i ? ensayosDe(dossier.ensayos, i.id) : [];
+  const revisor = puedeRevisar(usuario) && i != null && (puedeDecidir(i, dossier.ensayos) || enPlazo);
   const bloqueo = !enLinea ? 'Necesitas conexión para validar u observar requisitos.'
     : enPlazo ? 'La validación se confirma en unos segundos. Usa «Deshacer» en el aviso si fue un error.'
-    : carga ? 'Espera a que termine la carga del archivo.'
+    : carga && carga.estado !== 'error' && carga.estado !== 'done' ? 'Espera a que termine la carga del archivo.'
     : observandoEnvio ? 'Registrando la observación…' : undefined;
 
   function recibir([archivo]: File[]) {
@@ -68,7 +69,7 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
   }
 
   function validar() {
-    if (!i?.soporte || bloqueo) return;
+    if (!i || !puedeDecidir(i, dossier.ensayos) || bloqueo) return;
     const itemId = i.id;
     iniciarValidacion(itemId);
     onClose();
@@ -85,7 +86,7 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
   }
 
   async function observar(texto: string) {
-    if (!i?.soporte || bloqueo) return;
+    if (!i || !puedeDecidir(i, dossier.ensayos) || bloqueo) return;
     setObservandoEnvio(true);
     try {
       await revisar(i.id, 'Observado', texto);
@@ -147,7 +148,8 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
             {/* Cada selección nueva borra el rechazo del archivo anterior. */}
             <section className="flex flex-col gap-gutter-sm" onChangeCapture={() => setRechazo('')} onDropCapture={() => setRechazo('')}>
               <h3 className="text-title-lg">Soporte del requisito</h3>
-              {i.soporte ? <SoporteActual soporte={i.soporte} /> : <p className="text-body-md text-on-surface-muted">Este requisito aún no tiene soporte.</p>}
+              {i.soporte ? <SoporteActual soporte={i.soporte} /> : !ensayos.length && <p className="text-body-md text-on-surface-muted">Este requisito aún no tiene soporte.</p>}
+              {ensayos.length > 0 && <ReportesNdt ensayos={ensayos} />}
               {!puedeSubir && <p className="text-body-sm text-on-surface-muted">Tu perfil consulta la checklist. El Ingeniero Residente y Calidad cargan los soportes.</p>}
               {puedeSubir && (i.estado === 'Validado'
                 ? <p className="text-body-sm text-on-surface-muted">{enPlazo ? 'El soporte se podrá cambiar si deshaces la validación.' : 'El requisito está validado y su soporte ya no se cambia.'}</p>
@@ -185,6 +187,33 @@ export function DetalleItem({ item, onClose }: { item: ItemChecklist | null; onC
 }
 
 /** Datos del PDF cargado y su vista previa. El archivo se descarga con la sesión: no tiene enlace público. */
+/** Reportes NDT que respaldan el requisito (Carpeta 4). Se descargan con la sesión. */
+function ReportesNdt({ ensayos }: { ensayos: EnsayoNdt[] }) {
+  const [error, setError] = useState('');
+  return (
+    <div className="flex flex-col gap-gutter-sm">
+      <p className="text-body-sm text-on-surface-muted">{plural(ensayos.length, 'reporte NDT asociado', 'reportes NDT asociados')}. Revisa el resultado antes de validar: un ensayo No conforme impide validar.</p>
+      <ul className="flex flex-col gap-gutter-sm">
+        {ensayos.map(e => (
+          <li key={e.id} className="flex flex-col gap-gutter-sm rounded-md border border-outline-variant p-3 tablet:flex-row tablet:items-center">
+            <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
+              <p className="break-words text-title-md">{e.informe ? `Informe ${e.informe}` : 'Reporte sin número'} · Junta {e.junta}</p>
+              <p className="break-words text-body-sm tabular-nums text-on-surface-muted">{[e.tipo, e.laboratorio, e.fechaEnsayo && formatoFecha(e.fechaEnsayo), e.resultado].filter(Boolean).join(' · ')}</p>
+            </div>
+            {e.ruta && (
+              <Button variant="secondary" size="field" icon={<FileText aria-hidden="true" className="h-4 w-4" />}
+                onClick={() => { setError(''); guardarDescarga(e.ruta, `reporte-ndt-${e.informe || e.id}.pdf`).catch((x: unknown) => setError(x instanceof Error ? x.message : 'No se pudo descargar el reporte.')); }}>
+                Descargar PDF
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {error && <Banner tone="error">{error}</Banner>}
+    </div>
+  );
+}
+
 function SoporteActual({ soporte }: { soporte: SoporteItem }) {
   const marco = useRef<HTMLIFrameElement>(null);
   const [url, setUrl] = useState<string>();
