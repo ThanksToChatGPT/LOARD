@@ -19,7 +19,7 @@
 \definecolor{marca}{HTML}{0B3A5C}
 \hypersetup{colorlinks=true,linkcolor=marca,urlcolor=marca}
 
-\newcommand{\col}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \title{Capítulo 1. Trazabilidad final\\[0.3em]
 \large Loard - Entrega final}
@@ -28,6 +28,9 @@
 
 \begin{document}
 \maketitle
+
+% Rol 3: del BPMN To-Be a las pantallas y al sistema final.
+\input{del-bpmn-al-sistema}
 
 \section{De 37 historias a 12}
 
@@ -42,7 +45,7 @@ Replanteamos el alcance alrededor de los dos problemas que más le cuestan a la 
 \end{itemize}
 
 \begin{center}\small
-\begin{tabular}{\col{1.7cm} \col{5.4cm} \col{5.2cm}}
+\begin{tabular}{C{1.7cm} C{5.4cm} C{5.2cm}}
 \toprule
 \textbf{MVP} & \textbf{Historia} & \textbf{Viene de (Hito 1)} \\ \midrule
 HU-M01 & Iniciar sesión según el rol & HU-34 \\
@@ -68,7 +71,7 @@ Lo que salió no se perdió. Las historias de compras, cotizaciones e inventario
 La tabla sigue cada requerimiento hasta el dato guardado. Las pantallas son las rutas de la aplicación. Los endpoints son los de la API en funcionamiento, todos bajo \nolinkurl{/api} y con sesión, menos el inicio de sesión. Las tablas son las reales de la base de datos: Django las nombra como \emph{aplicación\_modelo}.
 
 {\small
-\begin{longtable}{\col{2.2cm} \col{2.9cm} \col{6.2cm} \col{4cm}}
+\begin{longtable}{C{2.2cm} C{2.9cm} C{6.2cm} C{4cm}}
 \toprule
 \textbf{Requerimiento} & \textbf{Pantalla} & \textbf{Endpoint} & \textbf{Tabla} \\ \midrule
 \endfirsthead
@@ -123,7 +126,7 @@ GET \nolinkurl{/proyectos/:id/tablero/} &
 En el Hito 2 el modelo de datos usó nombres lógicos en español. Al construir la base de datos algunos se unieron o se separaron:
 
 \begin{center}\small
-\begin{tabular}{\col{4.6cm} \col{4.4cm} \col{6.3cm}}
+\begin{tabular}{C{4.6cm} C{4.4cm} C{6.3cm}}
 \toprule
 \textbf{Hito 2} & \textbf{Tabla real} & \textbf{Qué cambió} \\ \midrule
 USUARIO & \nolinkurl{accounts_user} & Igual. El rol es un campo del usuario. \\
@@ -144,7 +147,7 @@ ACTA\_ACEPTADA & \nolinkurl{dossier_dossiermilestone} & Igual. \\
 \section{Qué quedó en el MVP y qué va después}
 
 \begin{center}\small
-\begin{tabular}{\col{7.6cm} \col{7.6cm}}
+\begin{tabular}{C{7.6cm} C{7.6cm}}
 \toprule
 \textbf{En el MVP (Release 1)} & \textbf{Después (Release 2 en adelante)} \\ \midrule
 Inicio de sesión y menú por rol. & Que cada residente vea solo su obra (HU-R08). \\
