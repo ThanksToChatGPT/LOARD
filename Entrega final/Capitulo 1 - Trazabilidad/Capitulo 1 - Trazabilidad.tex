@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist{nosep,leftmargin=1.6em}
+\definecolor{marca}{HTML}{0B3A5C}
+\hypersetup{colorlinks=true,linkcolor=marca,urlcolor=marca}
+
+\newcommand{\col}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{Capítulo 1. Trazabilidad final\\[0.3em]
+\large Loard - Entrega final}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{De 37 historias a 12}
+
+En el Hito 1 el backlog tenía 37 historias de usuario y 175 puntos, repartidos en ocho módulos: operación, inventario y equipos, dossier, cotizaciones, compras, tablero, gestión documental y SST. Con la capacidad estimada (unos 184 puntos en ocho sprints) solo quedaban 9 puntos de holgura, y había historias de 8 y 13 puntos que no cabían en un sprint.
+
+Replanteamos el alcance alrededor de los dos problemas que más le cuestan a la empresa: entregar a Chevron el dossier de calidad en 10 días o menos, y no tener en un frente a nadie con cursos vencidos o sin aptitud médica. Con ese criterio se hicieron tres cosas:
+
+\begin{itemize}
+  \item \textbf{Salieron 19 historias} que no ayudan a esos dos objetivos: inventario y equipos (HU-11 a HU-14), cotizaciones (HU-24 a HU-26), compras (HU-08 y HU-27 a HU-29), costos de mano de obra (HU-07 y HU-33), concentración comercial (HU-32), lecciones aprendidas (HU-10), informe de avance (HU-05), captura sin señal en el celular (HU-03), reserva de documentos (HU-20) y firma manuscrita (HU-22).
+  \item \textbf{Las 18 restantes se agruparon en 12.} Se unieron las que eran un mismo flujo de pantalla. Por ejemplo, HU-17 y HU-18 (armar el dossier y revisar sus seis carpetas) quedaron en HU-M08, y HU-35, HU-36 y HU-37 (cursos, aptitud e inducciones) quedaron en HU-M09.
+  \item \textbf{Se recortó cada historia a lo que se puede terminar en un sprint.} Ahora suman 47 puntos y ninguna pasa de 5.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabular}{\col{1.7cm} \col{5.4cm} \col{5.2cm}}
+\toprule
+\textbf{MVP} & \textbf{Historia} & \textbf{Viene de (Hito 1)} \\ \midrule
+HU-M01 & Iniciar sesión según el rol & HU-34 \\
+HU-M02 & Registrar el corte & HU-01 \\
+HU-M03 & Adjuntar soportes al corte & HU-02 \\
+HU-M04 & Visar o devolver el corte & HU-04 \\
+HU-M05 & Documentos vigentes y checklist & HU-19 y HU-17 \\
+HU-M06 & Soportes y búsqueda & HU-21 y HU-17 \\
+HU-M07 & Ensayos NDT por junta & HU-15 y HU-16 \\
+HU-M08 & Avance y exportación del dossier & HU-17 y HU-18 \\
+HU-M09 & Cursos y aptitud con semáforo & HU-35, HU-36 y HU-37 \\
+HU-M10 & Bloqueo SST en el corte & HU-09 \\
+HU-M11 & Bitácora de cambios & HU-23 \\
+HU-M12 & Tablero de avance & HU-06, HU-30 y HU-31 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lo que salió no se perdió. Las historias de compras, cotizaciones e inventario quedan como \emph{Won't} para este release, y los pedidos de la validación RITE se volvieron las historias HU-R01 a HU-R11 del Release 2. El detalle está en el documento \emph{Requerimientos del MVP} del Hito 1.
+
+\section{Trazabilidad: requerimiento, pantalla, endpoint y tabla}
+
+La tabla sigue cada requerimiento hasta el dato guardado. Las pantallas son las rutas de la aplicación. Los endpoints son los de la API en funcionamiento, todos bajo \nolinkurl{/api} y con sesión, menos el inicio de sesión. Las tablas son las reales de la base de datos: Django las nombra como \emph{aplicación\_modelo}.
+
+{\small
+\begin{longtable}{\col{2.2cm} \col{2.9cm} \col{6.2cm} \col{4cm}}
+\toprule
+\textbf{Requerimiento} & \textbf{Pantalla} & \textbf{Endpoint} & \textbf{Tabla} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Requerimiento} & \textbf{Pantalla} & \textbf{Endpoint} & \textbf{Tabla} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+HU-M01\newline RF-40, RF-41 & \nolinkurl{/acceso} &
+POST \nolinkurl{/sesiones/}\newline GET, DELETE \nolinkurl{/sesiones/actual/}\newline POST \nolinkurl{/auth/refresh/}\newline GET \nolinkurl{/proyectos/} &
+\nolinkurl{accounts_user}\newline \nolinkurl{projects_project}\newline \nolinkurl{projects_project_members}\newline \nolinkurl{token_blacklist_*} \\ \midrule
+HU-M02\newline RF-01, RF-02 & \nolinkurl{/cortes}\newline \nolinkurl{/cortes/nuevo}\newline \nolinkurl{/cortes/:id/editar} &
+GET \nolinkurl{/projects/:id/catalogs/}\newline GET, POST \nolinkurl{/proyectos/:id/cortes/}\newline GET \nolinkurl{/cortes/:id/}\newline POST \nolinkurl{/cortes/:id/versiones/} &
+\nolinkurl{cuts_cut}\newline \nolinkurl{cuts_activityentry}\newline \nolinkurl{cuts_laborentry}\newline \nolinkurl{cuts_supplyentry}\newline \nolinkurl{cuts_cutrevision}\newline \nolinkurl{projects_front}, \nolinkurl{projects_activity}, \nolinkurl{projects_supply} \\ \midrule
+HU-M03\newline RF-03 & \nolinkurl{/cortes/:id} &
+GET, POST \nolinkurl{/cortes/:id/soportes/}\newline DELETE \nolinkurl{/cortes/:id/soportes/:id/}\newline GET \nolinkurl{/soportes/:id/archivo/} &
+\nolinkurl{cuts_cutsupport} \\ \midrule
+HU-M04\newline RF-50 & \nolinkurl{/cortes}\newline \nolinkurl{/cortes/:id} &
+POST \nolinkurl{/cortes/:id/revisiones/}\newline GET \nolinkurl{/cortes/:id/versiones/} &
+\nolinkurl{cuts_cut}\newline \nolinkurl{cuts_cutrevision}\newline \nolinkurl{audit_auditevent} \\ \midrule
+HU-M05\newline RF-17, RF-36, RF-38 & \nolinkurl{/dossier}\newline \nolinkurl{/dossier/documentos}\newline \nolinkurl{/dossier/documentos/publicar} &
+GET, POST \nolinkurl{/documentos-sig/}\newline GET \nolinkurl{/projects/:id/dossier/documents/:id/history/}\newline GET, POST \nolinkurl{/proyectos/:id/dossier/requisitos/}\newline PATCH, DELETE \nolinkurl{/proyectos/:id/dossier/requisitos/:id/} &
+\nolinkurl{dossier_sigdocument}\newline \nolinkurl{dossier_dossieritem} \\ \midrule
+HU-M06\newline RF-39 & \nolinkurl{/dossier}\newline \nolinkurl{/dossier/documentos} &
+POST \nolinkurl{/requisitos/:id/soportes/}\newline POST \nolinkurl{/requisitos/:id/revisiones/}\newline GET \nolinkurl{/projects/:id/dossier/files/supports/:id/} &
+\nolinkurl{dossier_checksupport}\newline \nolinkurl{dossier_dossieritem}\newline \nolinkurl{audit_auditevent} \\ \midrule
+HU-M07\newline RF-14, RF-15, RF-16 & \nolinkurl{/dossier/ensayos}\newline \nolinkurl{/dossier/ensayos/nuevo} &
+GET \nolinkurl{/proyectos/:id/juntas/}\newline GET, POST \nolinkurl{/proyectos/:id/ensayos/}\newline GET \nolinkurl{/projects/:id/dossier/files/ndt/:id/} &
+\nolinkurl{dossier_weldjoint}\newline \nolinkurl{dossier_ndttest}\newline \nolinkurl{dossier_dossieritem} \\ \midrule
+HU-M08\newline RF-17, RF-18 & \nolinkurl{/dossier/avance} &
+GET \nolinkurl{/proyectos/:id/dossier/avance/}\newline POST \nolinkurl{/dossiers/:id/actas-aceptadas/}\newline POST, GET \nolinkurl{/dossiers/:id/exportaciones/} &
+\nolinkurl{dossier_dossiermilestone}\newline \nolinkurl{dossier_dossieritem} \\ \midrule
+HU-M09\newline RF-45, RF-46, RF-47, RF-49 & \nolinkurl{/sst}\newline \nolinkurl{/sst/:id}\newline \nolinkurl{/sst/:id/cursos/nuevo}\newline \nolinkurl{/sst/:id/aptitud} &
+GET \nolinkurl{/proyectos/:id/trabajadores/}\newline GET \nolinkurl{/trabajadores/:id/}\newline POST \nolinkurl{/trabajadores/:id/cursos/}\newline POST \nolinkurl{/trabajadores/:id/aptitudes/}\newline GET \nolinkurl{/trabajadores/:id/cursos/:id/certificado/} &
+\nolinkurl{projects_worker}\newline \nolinkurl{sst_courserequirement}\newline \nolinkurl{sst_courserecord}\newline \nolinkurl{sst_medicalfitness} \\ \midrule
+HU-M10\newline RF-48 & \nolinkurl{/cortes/nuevo} (paso Personal) &
+GET \nolinkurl{/proyectos/:id/trabajadores/}\newline POST \nolinkurl{/proyectos/:id/cortes/} (rechaza con \nolinkurl{blocked_workers}) &
+\nolinkurl{cuts_laborentry}\newline \nolinkurl{projects_worker}\newline \nolinkurl{sst_courserecord}\newline \nolinkurl{sst_medicalfitness} \\ \midrule
+HU-M11\newline RF-43, RF-44 & \nolinkurl{/dossier/bitacora} &
+GET \nolinkurl{/audit/?project=:id}\newline GET \nolinkurl{/requisitos/:id/historial/}\newline GET \nolinkurl{/cortes/:id/versiones/} &
+\nolinkurl{audit_auditevent}\newline \nolinkurl{cuts_cutrevision} \\ \midrule
+HU-M12\newline RF-06, RF-30, RF-31 & \nolinkurl{/dashboard} &
+GET \nolinkurl{/proyectos/:id/tablero/} &
+\nolinkurl{projects_project}\newline \nolinkurl{projects_activity}\newline \nolinkurl{cuts_cut}\newline \nolinkurl{cuts_activityentry}\newline \nolinkurl{dossier_dossieritem}\newline \nolinkurl{dossier_dossiermilestone} \\
+\end{longtable}
+}
+
+\textbf{Rutas en inglés.} Tres consultas siguen con la ruta original en inglés: los catálogos del corte, el historial de un documento del SIG y la descarga de archivos del dossier. Funcionan igual que las demás y no cambian lo que ve el usuario.
+
+\subsection*{Cambios frente al modelo del Hito 2}
+
+En el Hito 2 el modelo de datos usó nombres lógicos en español. Al construir la base de datos algunos se unieron o se separaron:
+
+\begin{center}\small
+\begin{tabular}{\col{4.6cm} \col{4.4cm} \col{6.3cm}}
+\toprule
+\textbf{Hito 2} & \textbf{Tabla real} & \textbf{Qué cambió} \\ \midrule
+USUARIO & \nolinkurl{accounts_user} & Igual. El rol es un campo del usuario. \\
+PROYECTO & \nolinkurl{projects_project} & Se agregó la tabla de miembros de cada proyecto. \\
+CORTE, VERSION\_CORTE & \nolinkurl{cuts_cut}, \nolinkurl{cuts_cutrevision} & Cada versión guarda una copia completa del corte. \\
+REVISION\_CORTE & \nolinkurl{cuts_cutrevision}, \nolinkurl{audit_auditevent} & El visado o la devolución crea una versión nueva y un evento en la bitácora. \\
+SOPORTE\_CORTE & \nolinkurl{cuts_cutsupport} & Igual. \\
+TRABAJADOR, CURSO\_SST, APTITUD\_MEDICA & \nolinkurl{projects_worker}, \nolinkurl{sst_courserecord}, \nolinkurl{sst_medicalfitness} & Se agregó \nolinkurl{sst_courserequirement} con los cursos que pide cada cargo. \\
+DOCUMENTO\_SIG & \nolinkurl{dossier_sigdocument} & Igual. \\
+CARPETA, REQUISITO & \nolinkurl{dossier_dossieritem} & La carpeta es un campo del requisito. Los soportes van en \nolinkurl{dossier_checksupport}. \\
+EVENTO\_REQUISITO & \nolinkurl{audit_auditevent} & Una sola bitácora para cortes y requisitos. No se puede editar ni borrar. \\
+JUNTA, ENSAYO\_NDT & \nolinkurl{dossier_weldjoint}, \nolinkurl{dossier_ndttest} & Igual. \\
+ACTA\_ACEPTADA & \nolinkurl{dossier_dossiermilestone} & Igual. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Qué quedó en el MVP y qué va después}
+
+\begin{center}\small
+\begin{tabular}{\col{7.6cm} \col{7.6cm}}
+\toprule
+\textbf{En el MVP (Release 1)} & \textbf{Después (Release 2 en adelante)} \\ \midrule
+Inicio de sesión y menú por rol. & Que cada residente vea solo su obra (HU-R08). \\
+Corte con actividades, personal, insumos y soportes. & Actividades de tubería y obra civil por separado (HU-R01) y clima del día (HU-R06). \\
+Visado o devolución con observación. & Descargar el corte mensual para el cliente (HU-R07) y avisos por correo (HU-R10). \\
+Documentos vigentes del SIG, checklist de 6 carpetas y soportes. & Calificación de soldadores (HU-R02) y lotes de materiales (HU-R03). \\
+Ensayos NDT por junta. & Libro de tubería completo: soldador, electrodo y plano. \\
+Avance del dossier, plazo de 10 días y exportación en ZIP. & Herramientas y equipos con su mantenimiento (HU-R04 y HU-R05). \\
+Cursos y aptitud médica con semáforo; bloqueo SST en el corte. & Encargado SST por obra (HU-R11) e inspecciones sin señal en el celular. \\
+Bitácora que no se puede editar. & Exportar la bitácora para auditorías. \\
+Tablero de avance físico, tiempo y dossier. & Costos, compras, cotizaciones e inventario: fuera de este release. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

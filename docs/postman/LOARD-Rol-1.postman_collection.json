@@ -1,0 +1,1607 @@
+{
+  "info": {
+    "name": "LOARD · API del rol 1",
+    "description": "Recorridos del backend con datos ficticios. Configura demo_password como valor local, ejecuta primero 01 y luego 02 o 03. La carpeta 03 crea y visa un corte de prueba. Usa un PDF de ejemplo en el paso de carga. Sigue la guía docs/role1-integracion.md del repositorio.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://loard-web-demo.up.railway.app",
+      "type": "string",
+      "description": "Origen de Railway o http://localhost:8080 para Docker, sin barra final."
+    },
+    {
+      "key": "project_code",
+      "value": "DEMO-CHEV-2026",
+      "type": "string",
+      "description": "Código del proyecto ficticio creado por seed_demo."
+    },
+    {
+      "key": "demo_password",
+      "value": "",
+      "type": "string",
+      "description": "Completa el valor local de Postman con la contraseña de la demo. Mantén vacío el valor compartido."
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Acceso y proyecto",
+      "description": "Obtiene los tokens y localiza los datos de prueba. Ejecuta esta carpeta primero.",
+      "item": [
+        {
+          "name": "Comprobar que el servicio está disponible",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/healthz/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "healthz",
+                ""
+              ]
+            },
+            "description": "Comprueba el servicio web y su conexión con PostgreSQL.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"El servicio responde ok\", () => { pm.expect(pm.response.json().status).to.equal(\"ok\"); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión · Residente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Obtiene un token JWT para Residente. Define la variable local demo_password antes de enviar la solicitud.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demo_password\");",
+                  "if (!password) throw new Error(\"Define demo_password como valor local de la colección.\");",
+                  "pm.collectionVariables.unset(\"token_resident\");",
+                  "pm.variables.set(\"login_body\", JSON.stringify({ email: \"resident@loard.test\", password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const session = pm.response.json();",
+                  "    pm.test(\"La API devolvió un token de acceso\", () => { pm.expect(session.access).to.be.a(\"string\").and.not.empty; });",
+                  "    pm.collectionVariables.set(\"token_resident\", session.access);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión · Dirección",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Obtiene un token JWT para Dirección. Define la variable local demo_password antes de enviar la solicitud.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demo_password\");",
+                  "if (!password) throw new Error(\"Define demo_password como valor local de la colección.\");",
+                  "pm.collectionVariables.unset(\"token_director\");",
+                  "pm.variables.set(\"login_body\", JSON.stringify({ email: \"director@loard.test\", password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const session = pm.response.json();",
+                  "    pm.test(\"La API devolvió un token de acceso\", () => { pm.expect(session.access).to.be.a(\"string\").and.not.empty; });",
+                  "    pm.collectionVariables.set(\"token_director\", session.access);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión · Calidad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Obtiene un token JWT para Calidad. Define la variable local demo_password antes de enviar la solicitud.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demo_password\");",
+                  "if (!password) throw new Error(\"Define demo_password como valor local de la colección.\");",
+                  "pm.collectionVariables.unset(\"token_quality\");",
+                  "pm.variables.set(\"login_body\", JSON.stringify({ email: \"quality@loard.test\", password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const session = pm.response.json();",
+                  "    pm.test(\"La API devolvió un token de acceso\", () => { pm.expect(session.access).to.be.a(\"string\").and.not.empty; });",
+                  "    pm.collectionVariables.set(\"token_quality\", session.access);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión · SST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Obtiene un token JWT para SST. Define la variable local demo_password antes de enviar la solicitud.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demo_password\");",
+                  "if (!password) throw new Error(\"Define demo_password como valor local de la colección.\");",
+                  "pm.collectionVariables.unset(\"token_sst\");",
+                  "pm.variables.set(\"login_body\", JSON.stringify({ email: \"sst@loard.test\", password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const session = pm.response.json();",
+                  "    pm.test(\"La API devolvió un token de acceso\", () => { pm.expect(session.access).to.be.a(\"string\").and.not.empty; });",
+                  "    pm.collectionVariables.set(\"token_sst\", session.access);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Iniciar sesión · Gerencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "description": "Obtiene un token JWT para Gerencia. Define la variable local demo_password antes de enviar la solicitud.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{login_body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const password = pm.variables.get(\"demo_password\");",
+                  "if (!password) throw new Error(\"Define demo_password como valor local de la colección.\");",
+                  "pm.collectionVariables.unset(\"token_management\");",
+                  "pm.variables.set(\"login_body\", JSON.stringify({ email: \"management@loard.test\", password }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const session = pm.response.json();",
+                  "    pm.test(\"La API devolvió un token de acceso\", () => { pm.expect(session.access).to.be.a(\"string\").and.not.empty; });",
+                  "    pm.collectionVariables.set(\"token_management\", session.access);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Encontrar el proyecto de demostración",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/projects/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                ""
+              ]
+            },
+            "description": "Selecciona el proyecto cuyo código coincide con project_code y guarda su identificador.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const projects = pm.response.json();",
+                  "    const project = projects.find(entry => entry.code === pm.variables.get(\"project_code\"));",
+                  "    pm.test(\"El usuario tiene acceso al proyecto ficticio\", () => { pm.expect(project).to.have.property(\"id\"); });",
+                  "    if (project) pm.collectionVariables.set(\"project_id\", String(project.id));",
+                  "    else pm.collectionVariables.unset(\"project_id\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Obtener catálogos del proyecto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/projects/{{project_id}}/catalogs/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{project_id}}",
+                "catalogs",
+                ""
+              ]
+            },
+            "description": "Guarda el frente, una actividad y los dos trabajadores ficticios para crear los ejemplos de cortes.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const catalogs = pm.response.json();",
+                  "    const front = catalogs.fronts[0];",
+                  "    const activity = catalogs.activities[0];",
+                  "    const valid = catalogs.workers.find(worker => worker.identification === \"DEMO-001\");",
+                  "    const expired = catalogs.workers.find(worker => worker.identification === \"DEMO-002\");",
+                  "    pm.test(\"Hay frente, actividad y dos trabajadores de prueba\", () => { [front, activity, valid, expired].forEach(entry => pm.expect(entry).to.have.property(\"id\")); });",
+                  "    for (const [key, entry] of Object.entries({ front_id: front, activity_id: activity, worker_valid_id: valid, worker_expired_id: expired })) {",
+                  "        if (entry) pm.collectionVariables.set(key, String(entry.id));",
+                  "        else pm.collectionVariables.unset(key);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 · Consultas y descargas",
+      "description": "Consulta ciclos y archivos de ejemplo. El ZIP registra un evento de exportación en la bitácora.",
+      "item": [
+        {
+          "name": "Listar cortes del proyecto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/?project={{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "project",
+                  "value": "{{project_id}}"
+                }
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"La respuesta incluye los cortes del proyecto\", () => { const cuts = pm.response.json(); pm.expect(cuts).to.be.an(\"array\").and.not.empty; cuts.forEach(cut => pm.expect(String(cut.project)).to.equal(pm.variables.get(\"project_id\"))); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar semáforo SST",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/sst/workers/?project={{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sst",
+                "workers",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "project",
+                  "value": "{{project_id}}"
+                }
+              ]
+            },
+            "description": "Consulta la aptitud y las vigencias del proyecto. DEMO-002 es el trabajador vencido del recorrido.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_sst}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const workers = pm.response.json();",
+                  "    pm.test(\"SST identifica al trabajador vencido\", () => { const worker = workers.find(row => row.identification === \"DEMO-002\"); pm.expect(worker).to.have.property(\"assignable\", false); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar documentos SIG vigentes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/projects/{{project_id}}/dossier/documents/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{project_id}}",
+                "dossier",
+                "documents",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_quality}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const documents = pm.response.json().results;",
+                  "    const demo = documents.find(row => row.code === \"SIG-DEMO-01\");",
+                  "    pm.test(\"El documento SIG ficticio está vigente\", () => { pm.expect(demo).to.have.property(\"current\", true); });",
+                  "    if (demo) pm.collectionVariables.set(\"sig_id\", String(demo.id));",
+                  "    else pm.collectionVariables.unset(\"sig_id\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Descargar el PDF del documento SIG",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/projects/{{project_id}}/dossier/files/sig/{{sig_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{project_id}}",
+                "dossier",
+                "files",
+                "sig",
+                "{{sig_id}}",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_quality}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La respuesta contiene un PDF\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); pm.expect(pm.response.text().slice(0, 4)).to.equal(\"%PDF\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar checklist del dossier",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/projects/{{project_id}}/dossier/items/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{project_id}}",
+                "dossier",
+                "items",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_quality}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"La checklist contiene las seis carpetas\", () => { const folders = new Set(pm.response.json().map(item => item.folder)); pm.expect(folders.size).to.equal(6); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar juntas del proyecto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/projects/{{project_id}}/dossier/joints/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{project_id}}",
+                "dossier",
+                "joints",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_quality}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const joints = pm.response.json();",
+                  "    const demo = joints.find(row => row.code === \"DEMO-J-001\");",
+                  "    pm.test(\"Se encontró la junta ficticia\", () => { pm.expect(demo).to.have.property(\"id\"); });",
+                  "    if (demo) pm.collectionVariables.set(\"joint_id\", String(demo.id));",
+                  "    else pm.collectionVariables.unset(\"joint_id\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar ensayos NDT de la junta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/projects/{{project_id}}/dossier/joints/{{joint_id}}/ndt/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{project_id}}",
+                "dossier",
+                "joints",
+                "{{joint_id}}",
+                "ndt",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_quality}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"La junta incluye ensayos\", () => { pm.expect(pm.response.json()).to.be.an(\"array\").and.not.empty; });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar avance del dossier",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/projects/{{project_id}}/dossier/progress/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{project_id}}",
+                "dossier",
+                "progress",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_quality}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"El avance está entre 0 y 100\", () => { pm.expect(pm.response.json().percent).to.be.within(0, 100); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Descargar dossier en ZIP de borrador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/projects/{{project_id}}/dossier/export/?mode=draft",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{project_id}}",
+                "dossier",
+                "export",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "draft"
+                }
+              ]
+            },
+            "description": "En Postman, usa la opción de guardar la respuesta para conservar el ZIP. La exportación registra un evento en la bitácora.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_quality}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La respuesta contiene un ZIP\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/zip\"); pm.expect(pm.response.text().slice(0, 2)).to.equal(\"PK\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar tablero de gerencia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/{{project_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "{{project_id}}",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_management}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"El tablero tiene indicadores de avance físico y contractual\", () => { const dashboard = pm.response.json(); pm.expect(dashboard).to.have.property(\"physical_progress\"); pm.expect(dashboard).to.have.property(\"contract_time_elapsed\"); pm.expect(dashboard.approved_cuts).to.be.a(\"number\"); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 · Cortes, adjuntos y permisos",
+      "description": "Crea un corte ficticio, sube un PDF, devuelve, corrige y visa. Incluye los errores esperados 400 y 403.",
+      "item": [
+        {
+          "name": "Error esperado · trabajador con SST vencido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                ""
+              ]
+            },
+            "description": "Envía un corte con DEMO-002, cuyo registro SST está vencido. La API debe rechazarlo y devolver blocked_workers.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": \"{{run_request_id}}\",\n  \"project\": {{project_id}},\n  \"front\": {{front_id}},\n  \"period_start\": \"{{cut_date}}\",\n  \"period_end\": \"{{cut_date}}\",\n  \"notes\": \"Corte ficticio de prueba · Postman\",\n  \"activities\": [{ \"activity\": {{activity_id}}, \"quantity\": \"1.000\" }],\n  \"labor\": [{ \"worker\": {{worker_expired_id}}, \"hours\": \"1.00\" }],\n  \"supplies\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const colombiaDate = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10);",
+                  "pm.variables.set(\"cut_date\", colombiaDate);",
+                  "pm.variables.set(\"run_request_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  "    pm.test(\"El servidor identifica al trabajador rechazado\", () => { const workers = pm.response.json().blocked_workers; pm.expect(workers.map(row => String(row.worker))).to.include(pm.variables.get(\"worker_expired_id\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Registrar corte con trabajador habilitado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                ""
+              ]
+            },
+            "description": "Crea un corte ficticio nuevo en cada envío. Ejecuta la carpeta de arriba a abajo para actuar sobre ese corte.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": \"{{run_request_id}}\",\n  \"project\": {{project_id}},\n  \"front\": {{front_id}},\n  \"period_start\": \"{{cut_date}}\",\n  \"period_end\": \"{{cut_date}}\",\n  \"notes\": \"Corte ficticio de prueba · Postman\",\n  \"activities\": [{ \"activity\": {{activity_id}}, \"quantity\": \"1.000\" }],\n  \"labor\": [{ \"worker\": {{worker_valid_id}}, \"hours\": \"1.00\" }],\n  \"supplies\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const colombiaDate = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10);",
+                  "pm.variables.set(\"cut_date\", colombiaDate);",
+                  "pm.variables.set(\"run_request_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "[\"cut_id\", \"cut_version\", \"cut_request_id\", \"saved_cut_date\", \"support_id\"].forEach(key => pm.collectionVariables.unset(key));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const cut = pm.response.json();",
+                  "    pm.test(\"El corte se creó en revisión\", () => { pm.expect(cut.status).to.equal(\"review\"); pm.expect(cut.version).to.equal(1); });",
+                  "    pm.collectionVariables.set(\"cut_id\", String(cut.id));",
+                  "    pm.collectionVariables.set(\"cut_version\", String(cut.version));",
+                  "    pm.collectionVariables.set(\"cut_request_id\", cut.request_id);",
+                  "    pm.collectionVariables.set(\"saved_cut_date\", cut.period_end);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Error esperado · Residente intenta visar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/{{cut_id}}/approve/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                "{{cut_id}}",
+                "approve",
+                ""
+              ]
+            },
+            "description": "Demuestra que visar requiere una cuenta del rol Dirección.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{cut_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "if (pm.response.code === 403) {",
+                  "    pm.test(\"La API explica por qué no puede visar\", () => { pm.expect(pm.response.json().detail).to.be.a(\"string\").and.not.empty; });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Subir un soporte PDF al corte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{cut_request_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/{{cut_id}}/supports/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                "{{cut_id}}",
+                "supports",
+                ""
+              ]
+            },
+            "description": "Selecciona un PDF ficticio en el campo file (máximo 15 MiB). El Idempotency-Key permite reenviar el mismo PDF para este corte sin duplicarlo.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "Hito 2/Modulo-I-Prototipo/prototipo/public/ejemplos/acta-avance-periodo.pdf"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "    const support = pm.response.json();",
+                  "    pm.test(\"El soporte es PDF y está vinculado a la versión actual\", () => { pm.expect(support.content_type).to.equal(\"application/pdf\"); pm.expect(String(support.version)).to.equal(pm.variables.get(\"cut_version\")); });",
+                  "    pm.collectionVariables.set(\"support_id\", String(support.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Descargar el soporte del corte",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/{{cut_id}}/supports/{{support_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                "{{cut_id}}",
+                "supports",
+                "{{support_id}}",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"El soporte descargado es un PDF\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); pm.expect(pm.response.text().slice(0, 4)).to.equal(\"%PDF\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Devolver el corte · Dirección",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/{{cut_id}}/return/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                "{{cut_id}}",
+                "return",
+                ""
+              ]
+            },
+            "description": "Dirección devuelve el corte en revisión y registra el motivo.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_director}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{cut_version}},\n  \"reason\": \"La evidencia ficticia requiere una corrección.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const cut = pm.response.json();",
+                  "    pm.test(\"El corte quedó observed\", () => { pm.expect(cut.status).to.equal(\"observed\"); pm.expect(cut.version).to.be.a(\"number\"); });",
+                  "    pm.collectionVariables.set(\"cut_version\", String(cut.version));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Corregir y reenviar · Residente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/{{cut_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                "{{cut_id}}",
+                ""
+              ]
+            },
+            "description": "Usa la nueva versión del corte devuelto y registra un motivo de corrección.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": \"{{cut_request_id}}\",\n  \"project\": {{project_id}},\n  \"front\": {{front_id}},\n  \"period_start\": \"{{saved_cut_date}}\",\n  \"period_end\": \"{{saved_cut_date}}\",\n  \"notes\": \"Corte ficticio · Evidencia revisada\",\n  \"activities\": [{ \"activity\": {{activity_id}}, \"quantity\": \"1.000\" }],\n  \"labor\": [{ \"worker\": {{worker_valid_id}}, \"hours\": \"1.00\" }],\n  \"supplies\": [],\n  \"version\": {{cut_version}},\n  \"reason\": \"Corregir la evidencia para la prueba de Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const cut = pm.response.json();",
+                  "    pm.test(\"El corte quedó review\", () => { pm.expect(cut.status).to.equal(\"review\"); pm.expect(cut.version).to.be.a(\"number\"); });",
+                  "    pm.collectionVariables.set(\"cut_version\", String(cut.version));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Visar el corte · Dirección",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/{{cut_id}}/approve/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                "{{cut_id}}",
+                "approve",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_director}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{cut_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const cut = pm.response.json();",
+                  "    pm.test(\"El corte quedó approved\", () => { pm.expect(cut.status).to.equal(\"approved\"); pm.expect(cut.version).to.be.a(\"number\"); });",
+                  "    pm.collectionVariables.set(\"cut_version\", String(cut.version));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar historial del nuevo corte",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/cuts/{{cut_id}}/history/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cuts",
+                "{{cut_id}}",
+                "history",
+                ""
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resident}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"El historial incluye registro, devolución, corrección y visado\", () => { const revisions = pm.response.json(); pm.expect(revisions.map(row => row.version)).to.include.members([1, 2, 3, 4]); pm.expect(revisions[0].snapshot.status).to.equal(\"approved\"); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar bitácora del corte",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/audit/?project={{project_id}}&entity_type=cuts.cut&entity_id={{cut_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "audit",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "project",
+                  "value": "{{project_id}}"
+                },
+                {
+                  "key": "entity_type",
+                  "value": "cuts.cut"
+                },
+                {
+                  "key": "entity_id",
+                  "value": "{{cut_id}}"
+                }
+              ]
+            },
+            "description": "Envía primero la carpeta 01 para obtener los tokens e identificadores.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_director}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test(\"La bitácora registra cambios en el corte de prueba\", () => { const rows = pm.response.json().results; pm.expect(rows).to.be.an(\"array\").and.not.empty; pm.expect(rows.map(row => row.action)).to.include(\"cut.support_added\"); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}
