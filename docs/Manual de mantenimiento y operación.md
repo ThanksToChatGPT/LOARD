@@ -12,7 +12,7 @@ Loard es una empresa de obras para la industria petrolera, y su cliente principa
 2. [Qué hacer si hay un cambio](#2-qué-hacer-si-hay-un-cambio)
 3. [Deuda técnica](#3-deuda-técnica)
 4. [Seguridad y respaldos](#4-seguridad-y-respaldos)
-5. [Crecer en la nube o en un servidor propio](#5-crecer-en-la-nube-o-en-un-servidor-propio)
+5. [Crecer en la nube](#5-crecer-en-la-nube)
 6. [Guía para que otro ingeniero siga el proyecto](#6-guía-para-que-otro-ingeniero-siga-el-proyecto)
 7. [Referencias](#referencias)
 
@@ -99,11 +99,11 @@ Para empezar, se guardan las últimas 30 copias diarias y una vez al mes se rest
 
 Si hay un incidente, se cierra el acceso afectado, se guardan las evidencias, se avisa al responsable en Loard y se revisa si la ley obliga a notificar a alguien. Después de recuperar el servicio se escribe qué pasó y qué se cambió para que no se repita.
 
-## 5. Crecer en la nube o en un servidor propio
+## 5. Crecer en la nube
 
-Recomendamos la nube. En la parte 3 de la entrega final ([Business case](../Entrega%20final/3.%20Business%20case.pdf)) comparamos los costos a tres años: la nube sale unos $13.771.000 más barata que un servidor propio, con un OPEX de $600.250 al mes. Además, los frentes de obra y la oficina entran por internet sin montar una red privada. El servidor propio solo conviene si Loard ya tiene el equipo y alguien de sistemas con tiempo.
+Usamos Railway, en la nube. Cuesta $367.850 al mes, como se explica en la parte 3 de la entrega final ([Business case](../Entrega%20final/3.%20Business%20case.pdf)). Los frentes de obra y la oficina entran por internet sin montar una red privada.
 
-**En la nube.** Hoy la demo en Railway usa un servicio web, una base PostgreSQL y un volumen privado para los soportes, con una sola copia del servidor corriendo. Antes de pagar más, medimos tiempos de respuesta, errores, espacio ocupado y las consultas lentas. Si la carga sube, el orden es:
+Hoy la demo en Railway usa un servicio web, una base PostgreSQL y un volumen privado para los soportes, con una sola copia del servidor corriendo. Antes de pagar más, medimos tiempos de respuesta, errores, espacio ocupado y las consultas lentas. Si la carga sube, el orden es:
 
 1. Ajustar las consultas lentas y paginar las listas largas.
 2. Darle más memoria y procesador al mismo servidor.
@@ -111,8 +111,6 @@ Recomendamos la nube. En la parte 3 de la entrega final ([Business case](../Entr
 4. Mandar la exportación de dossiers grandes a segundo plano.
 
 No prometemos un número de usuarios a la vez hasta medirlo con uso real.
-
-**En un servidor propio.** Funciona con el mismo Docker Compose de la sección 6. Pero Loard tendría que poner a alguien a cargo de las actualizaciones, la energía, el internet, el acceso físico al equipo y las copias fuera de la oficina. Si se necesita entrar desde la obra, se habilita una conexión segura (VPN), y la base de datos nunca queda abierta a internet. Un servidor en la oficina tampoco resuelve por sí mismo el trabajo sin señal en la obra.
 
 ## 6. Guía para que otro ingeniero siga el proyecto
 
