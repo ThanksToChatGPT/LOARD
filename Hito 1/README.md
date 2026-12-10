@@ -4,8 +4,12 @@
 
 | Documento | Contenido |
 | --- | --- |
+| [Hito 1 corregido (PDF)](Documento%20Hito%201/Hito%201%20corregido.pdf), [fuente .tex](Documento%20Hito%201/main.tex) | El documento del Hito 1 corregido, de 91 a 24 páginas: problema, necesidades, OST, recorridos, roles y los BPMN As-Is y To-Be. |
+| [Diagramas BPMN](Documento%20Hito%201/figuras) | Los 5 BPMN en PDF: As-Is de corte y dossier, y To-Be de corte, SST y dossier. Sus fuentes `.bpmn` están en `figuras/bpmn/`. La carpeta `figuras/bpmn/generador/` es la herramienta que los dibuja, no un entregable. |
 | [Historias de usuario del MVP (PDF)](Historias%20de%20usuario/Historias%20de%20usuario.pdf), [fuente .tex](Historias%20de%20usuario/Historias%20de%20usuario.tex) | Las 12 historias del MVP (47 puntos): rol, descripción "como / quiero / para", criterios de aceptación y pantalla del prototipo que la resuelve. |
-| [Requerimientos del MVP (fuente .tex)](Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.tex) | Corrección del Hito 1: de 49 RF quedan los que cubren las 12 historias, priorización MoSCoW, revisión INVEST, RNF en lenguaje sencillo y filas para el documento de correcciones. |
+| [Requerimientos del MVP (PDF)](Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.pdf), [fuente .tex](Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.tex) | Corrección del Hito 1: de 49 RF quedan los que cubren las 12 historias, priorización MoSCoW, revisión INVEST y RNF en lenguaje sencillo. |
+
+Las correcciones del Hito 1 (lo que dijo el profesor, qué cambiamos y dónde quedó) están en la sección 3 del [Consolidado de Ingeniería recapitulativo](../Entrega%20final/1.%20Consolidado%20de%20Ingenier%C3%ADa%20recapitulativo.pdf).
 
 ## Dónde ver cada historia en el prototipo
 

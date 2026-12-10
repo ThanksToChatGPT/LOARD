@@ -28,8 +28,8 @@ La aplicación Django y React se ejecuta con PostgreSQL y conserva los registros
 Las pantallas de `frontend/` ya trabajan contra la API: inicio de sesión real, cortes, SST, dossier, bitácora y tablero. También están las correcciones del Hito 1 y el material del capítulo 1 y de la presentación final.
 
 - [Frontend conectado a la API: pantallas, ejecución, pruebas y pendientes](docs/role2-frontend.md)
-- [Requerimientos del MVP (corrección del Hito 1)](Hito%201/Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.tex)
-- [Entrega final: capítulo 1, diapositivas y capturas](Entrega%20final)
+- [Requerimientos del MVP (corrección del Hito 1)](Hito%201/Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.pdf)
+- [Consolidado de Ingeniería recapitulativo: del BPMN al sistema, correcciones de los hitos y trazabilidad](Entrega%20final/1.%20Consolidado%20de%20Ingenier%C3%ADa%20recapitulativo.pdf)
 
 ## Mapa del repositorio
 
@@ -42,7 +42,7 @@ Las pantallas de `frontend/` ya trabajan contra la API: inicio de sesión real, 
 | [Hito 2 - Módulo III](Hito%202/Modulo-III-QC) | Reporte de validación RITE y auditoría de accesibilidad. |
 | [Hito 2 - Módulo IV](Hito%202/Modulo-IV-Persistencia) | Modelo entidad-relación y mapa de API. |
 | [Hito 2/design.md](Hito%202/design.md) | Sistema de diseño: colores, tipografía, retícula, componentes y comportamiento sin señal. |
-| [Entrega final](Entrega%20final) | Capítulo 1 (trazabilidad), diapositivas y capturas de la aplicación conectada a la API. |
+| [Entrega final](Entrega%20final) | Las partes de la entrega final, empezando por el [Consolidado de Ingeniería recapitulativo](Entrega%20final/1.%20Consolidado%20de%20Ingenier%C3%ADa%20recapitulativo.pdf), y las diapositivas y capturas de la aplicación conectada a la API. |
 
 ## Documentos (PDF)
 

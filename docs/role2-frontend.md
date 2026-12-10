@@ -14,7 +14,7 @@ La aplicación de `frontend/` parte del prototipo del Hito 2 y ya no usa datos g
 | Dossier | `/dossier`, `/dossier/documentos`, `/dossier/ensayos`, `/dossier/avance` | Documentos del SIG, checklist de 6 carpetas, ensayos NDT, plazo de 10 días y exportación en ZIP. |
 | Seguimiento | `/dossier/bitacora`, `/dashboard` | Bitácora de cortes y requisitos, y tablero de avance. |
 
-La trazabilidad completa (requerimiento, pantalla, endpoint y tabla) está en el [capítulo 1](../Entrega%20final/Capitulo%201%20-%20Trazabilidad/Capitulo%201%20-%20Trazabilidad.tex).
+La trazabilidad completa (requerimiento, pantalla, endpoint y tabla) está en el [Consolidado de Ingeniería recapitulativo](../Entrega%20final/1.%20Consolidado%20de%20Ingenier%C3%ADa%20recapitulativo.pdf), sección 4.
 
 ## Mensajes cuando la API rechaza algo
 

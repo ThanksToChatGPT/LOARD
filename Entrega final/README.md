@@ -2,23 +2,31 @@
 
 [Volver al inicio del repositorio](../README.md)
 
-Material del portafolio final. Cada rol agrega aquí su parte.
+Entrega final de Loard: cómo el proyecto pasó del diseño de los hitos 1 y 2 al sistema que funciona hoy (MVP 1).
 
-| Documento | Contenido | Rol |
-| --- | --- | --- |
-| [Capítulo 1 - Trazabilidad (.tex)](Capitulo%201%20-%20Trazabilidad/Capitulo%201%20-%20Trazabilidad.tex) | Cómo pasamos de 37 historias a 12, tabla requerimiento → pantalla → endpoint → tabla, cambios frente al modelo del Hito 2 y MVP frente a lo que sigue. | 2 |
-| [Requerimientos del MVP (.tex)](../Hito%201/Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.tex) | Corrección del Hito 1: RF recortados, MoSCoW, INVEST, RNF en lenguaje sencillo y filas para el documento de correcciones. | 2 |
-| [Diapositivas del rol 2](Presentacion/Rol%202%20-%20Diapositivas.pptx) | Seis diapositivas con el estilo de la presentación del Hito 2: alcance, pantallas, trazabilidad y MVP frente a lo que sigue. Tienen notas para quien presenta. | 2 |
-| [Capturas](Presentacion/capturas) | Pantallas de la aplicación conectada a la API, con datos de prueba, a 1440 px de ancho. | 2 |
-| [Frontend conectado a la API](../docs/role2-frontend.md) | Qué pantallas usan la API, cómo ejecutarlo, pruebas y pendientes para el backend. | 2 |
-| [Del BPMN To-Be al sistema final (.tex)](Capitulo%201%20-%20Trazabilidad/del-bpmn-al-sistema.tex) | Sección 1 del capítulo 1: qué dio el To-Be del Hito 1, qué le faltaba y cómo cambió cada tarea con las pruebas RITE hasta el sistema final. | 3 |
-| [Capítulo 1 - Trazabilidad (PDF)](Capitulo%201%20-%20Trazabilidad/Capitulo%201%20-%20Trazabilidad.pdf) | El capítulo completo compilado, con las secciones de los roles 2 y 3. | 2 y 3 |
-| [Hito 1 corregido](../Hito%201/Documento%20Hito%201/Hito%201%20corregido.pdf) | Documento del Hito 1 en 24 páginas: presentación con glosario, Porter, necesidades, cadena de valor, problema, OST, recorrido, roles y BPMN rehechos, y la sección 4 resumida en 3 páginas. Fuente en [main.tex](../Hito%201/Documento%20Hito%201/main.tex) y [secciones](../Hito%201/Documento%20Hito%201/secciones). | 3 |
-| [BPMN As-Is y To-Be](../Hito%201/Documento%20Hito%201/figuras/bpmn) | Cinco diagramas en BPMN 2.0 que se abren en Camunda o bpmn.io, y el generador que los dibuja. | 3 |
-| [Correcciones del Hito 1](../Hito%201/Correcciones%20del%20Hito%201/Correcciones%20del%20Hito%201.pdf) | Tabla con lo que dijo el profesor, qué se cambió y dónde quedó. | 3 |
-| [Diapositivas del rol 3](Presentacion/Rol%203%20-%20Diapositivas.pptx) | Tres diapositivas: el problema de Loard y el BPMN antes y después de corregirlo. Tienen notas para quien presenta. | 3 |
+## Las partes de la entrega
 
-## Pendiente
+1. [Consolidado de Ingeniería recapitulativo](1.%20Consolidado%20de%20Ingenier%C3%ADa%20recapitulativo.pdf): cómo el BPMN To-Be llevó a las pantallas y al sistema, qué cambió en historias y requerimientos, las correcciones de los hitos 1 y 2, y la trazabilidad de requerimiento a pantalla, endpoint y tabla.
+2. [Manual de mantenimiento y operación](2.%20Manual%20de%20mantenimiento%20y%20operaci%C3%B3n/README.md): en construcción.
+3. [Business case](3.%20Business%20case/README.md): en construcción.
+4. [Reflexión del equipo](4.%20Reflexi%C3%B3n%20del%20equipo/README.md): en construcción.
+5. Presentación: en construcción.
 
-- **Correcciones del Hito 1.** Faltan las filas del rol 5 sobre el SAM, la gobernanza y el Balanced Scorecard. Es la única marca «Falta» que queda.
-- **Capítulo 4 (ensayo).** El párrafo de cada rol lo escribe el integrante, sin IA, como piden las instrucciones de la entrega.
+## 1. Consolidado de Ingeniería recapitulativo
+
+[Consolidado de Ingeniería recapitulativo (PDF)](1.%20Consolidado%20de%20Ingenier%C3%ADa%20recapitulativo.pdf). Empieza por el problema de Loard: el trabajo a mano con cortes, soportes y certificados le quita tiempo a la gente y retrasa el dossier. Después cuenta cómo pasamos de 37 historias a 12, trae completas las correcciones que pidió el profesor en los dos hitos y termina con la trazabilidad de las 12 historias, con las capturas del sistema junto a cada parte.
+
+Lo respaldan:
+
+| Enlace | Qué muestra |
+| --- | --- |
+| [Hito 1 corregido](../Hito%201/Documento%20Hito%201/Hito%201%20corregido.pdf) | El Hito 1 corregido, de 91 a 24 páginas, con el problema, el OST y los procesos. |
+| [Diagramas BPMN](../Hito%201/Documento%20Hito%201/figuras) | Los 5 BPMN: As-Is de corte y dossier, y To-Be de corte, SST y dossier. |
+| [Requerimientos del MVP](../Hito%201/Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.pdf) | Los 23 requerimientos funcionales que quedaron, más el RF-50, con MoSCoW, INVEST y no funcionales en lenguaje sencillo. |
+| [Historias de usuario](../Hito%201/Historias%20de%20usuario/Historias%20de%20usuario.pdf) | Las 12 historias del MVP con sus criterios de aceptación. |
+| [Cobertura de HU](../Hito%202/Modulo-I-Prototipo/Cobertura%20de%20HU/Cobertura%20de%20HU.pdf) | Qué historia cubre cada pantalla del prototipo del Hito 2. |
+| [Módulo II: frontend](../Hito%202/Modulo-II-Frontend) | Inventario de componentes, diseño responsivo y heurísticas de Nielsen del prototipo. |
+| [Reporte de validación RITE](../Hito%202/Modulo-III-QC/Reporte%20de%20validacion%20RITE/Reporte%20de%20validacion%20RITE.pdf) | Las pruebas con usuarios del Hito 2: siete problemas encontrados y cómo se corrigieron. |
+| [Modelo de datos y API](../Hito%202/Modulo-IV-Persistencia/Modelo%20de%20datos%20y%20API/Modelo%20de%20datos%20y%20API.pdf) | Las tablas y endpoints que se diseñaron en el Hito 2. |
+| [backend/](../backend) | Servidor en Django con PostgreSQL: los endpoints y tablas de la trazabilidad, con datos de prueba para los 5 perfiles. |
+| [frontend/](../frontend) | Pantallas en React conectadas al servidor: las rutas de la columna Pantalla de la trazabilidad. |

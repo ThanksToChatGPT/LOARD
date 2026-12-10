@@ -13,3 +13,5 @@
 | III - QC | [Reporte de validación RITE](Modulo-III-QC/Reporte%20de%20validacion%20RITE/Reporte%20de%20validacion%20RITE.pdf), [Auditoría de accesibilidad](Modulo-III-QC/Auditoria%20de%20accesibilidad/Auditoria%20de%20accesibilidad.pdf) | [README](Modulo-III-QC/README.md) |
 | IV - Persistencia | [Modelo de datos y API](Modulo-IV-Persistencia/Modelo%20de%20datos%20y%20API/Modelo%20de%20datos%20y%20API.pdf) | [README](Modulo-IV-Persistencia/README.md) |
 
+Las correcciones del Hito 2 (qué es tokenizar un color y el alcance de las pruebas con usuarios) están en la sección 3 del [Consolidado de Ingeniería recapitulativo](../Entrega%20final/1.%20Consolidado%20de%20Ingenier%C3%ADa%20recapitulativo.pdf).
+
