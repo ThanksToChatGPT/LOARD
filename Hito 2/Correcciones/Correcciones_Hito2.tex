@@ -1,0 +1,113 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  11pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=2cm]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\pagestyle{empty}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Correcciones del Hito 2}\label{correcciones-del-hito-2}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Lo que dijo el profesor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Qué se cambió
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Dónde quedó
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+¿Qué significa tokenizar un color? & Explicamos el concepto con el token
+real \nolinkurl{-\/-primary}, sus valores en tema claro y oscuro y la clase
+\texttt{bg-primary}. Relacionamos su uso con el mantenimiento y la
+revisión de contraste. & \nolinkurl{Hito\ 2/design.md}, sección 2;
+Inventario de componentes, apartado «Qué significa tokenizar un
+color». \\
+Debimos haber probado con más personas. & Delimitamos los resultados:
+tres participantes en el ciclo principal y dos respuestas SUS. Añadimos
+un plan de cinco participantes adicionales, uno por perfil, sobre el
+sistema conectado a la API. La ampliación se presenta como una actividad
+propuesta, sin atribuirle resultados todavía. & Reporte de validación
+RITE, apartados «Encuesta SUS» y «Alcance de las pruebas y ampliación de
+la validación». \\
+\end{longtable}
+
+\subsection{Consistencia de los
+resultados}\label{consistencia-de-los-resultados}
+
+Conservamos los puntajes SUS de 92,5 y 82,5 y su promedio de 87,5 sobre
+100. El promedio corresponde a las dos respuestas disponibles y no
+representa un porcentaje de satisfacción. En la conclusión también
+distinguimos el cambio observado entre S1 y S2 de una mejora demostrada
+por los ajustes, porque fueron personas y dispositivos distintos.
+
+\end{document}
