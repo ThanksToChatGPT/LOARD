@@ -154,7 +154,7 @@ Director \\
 % =====================================================================
 \section{Encuesta SUS}\label{sec:sus}
 
-Al terminar, cada persona marcó de 1 a 5 qué tan de acuerdo estaba con cada frase:
+Se registraron dos respuestas SUS del ciclo principal: una del Residente de obra y otra del Director de proyectos. Cada respuesta usa una escala de 1 a 5:
 1 = muy en desacuerdo, 5 = muy de acuerdo.
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.75cm} >{\raggedright\arraybackslash}p{9.9cm} >{\centering\arraybackslash}p{1.9cm} >{\centering\arraybackslash}p{1.9cm}}
@@ -185,6 +185,8 @@ se resta la respuesta a 5. Se suman los 10 resultados y se multiplica por 2,5:
 \]
 
 \textbf{Promedio SUS:} 87,5 \qquad \textbf{Meta:} 70 o más \qquad \textbf{¿Se cumple?} Sí
+
+El promedio corresponde a las dos respuestas registradas, no a las tres personas del ciclo principal. Es un puntaje de usabilidad percibida, no un porcentaje de satisfacción. El resultado describe esta muestra y no demuestra la usabilidad para toda la empresa.
 
 % =====================================================================
 \section{Evidencia: tabla de ``Problema detectado'' vs. ``Cambio aplicado en el prototipo''}
@@ -380,10 +382,22 @@ Un corte visado se podía editar, en contra de las historias. & El modelo rechaz
 \end{longtable}
 
 % =====================================================================
+\section{Alcance de las pruebas y ampliación de la validación}
+
+Las pruebas permitieron encontrar dificultades concretas, pero la muestra fue pequeña. El ciclo principal tuvo tres participantes y dos respuestas SUS. Los recorridos S1 y S2 pertenecen a otro ciclo; no los sumamos como personas adicionales sin comprobar que sean participantes distintos. Tampoco confundimos una prueba técnica con una sesión realizada por un usuario.
+
+El promedio SUS de 87,5 describe las dos respuestas registradas. No permite afirmar que toda la empresa tendrá la misma experiencia. La recomendación de ampliar las pruebas se incorpora al siguiente ciclo de validación de la aplicación conectada a la API.
+
+Proponemos cinco participantes adicionales que representen los perfiles de Residente, Director, Calidad, SST y Gerencia, uno por perfil. Esta cantidad es una meta de trabajo para cubrir tareas que no quedaron representadas suficientemente; no garantiza representatividad estadística. Si aparecen problemas que impidan terminar una tarea, se corregirán y se volverán a probar.
+
+Cada sesión usará datos ficticios y tareas correspondientes al perfil: registrar un corte con soporte, visar o devolver, revisar un requisito y exportar el dossier, verificar la habilitación SST o interpretar el tablero. Registraremos la versión evaluada, el dispositivo, si la tarea se completó, la ayuda requerida, los errores y la respuesta SUS individual. Los resultados del sistema final se reportarán por separado de los del prototipo.
+
+La evidencia de cada sesión tendrá un identificador anónimo, el perfil, la fecha y el resultado de cada tarea. La tabla de hallazgos relacionará el problema con el ajuste y su nueva comprobación. No incorporamos resultados de estas sesiones hasta realizarlas.
+
 \section{Conclusión}
 
-Las tres personas entendieron el prototipo y lo recorrieron con muy poca ayuda. La encuesta SUS dio
-92,5 y 82,5 puntos, con un promedio de 87,5, por encima de la meta de 70.
+Las tres personas entendieron el prototipo y lo recorrieron con muy poca ayuda. Las dos respuestas SUS registradas dieron
+92,5 y 82,5 puntos, con un promedio de 87,5, por encima de la meta de 70. Este resultado corresponde únicamente a quienes respondieron el cuestionario.
 
 Se encontraron siete problemas de uso. El más importante fue que no se podían subir soportes
 al corte; los demás tienen que ver con buscar cortes, escribir actividades propias y detalles
@@ -394,6 +408,6 @@ La mayor parte de los comentarios no fueron fallas, sino necesidades del trabajo
 el prototipo aún no cubre: herramientas y equipos, materiales por lote, permisos por obra y
 cotizaciones. Quedan anotadas como pedidos para próximas versiones, y refinamiento del entendimiento del funcionamiento de loard.
 
-En el ciclo de HU-M01, M02, M07 y M08 los dos participantes completaron las cuatro tareas. Los dos ajustes aplicados entre recorridos (acceso al historial y aclaración del estado documental del NDT) redujeron la ayuda necesaria de dos tareas a una; queda pendiente aclarar que las horas se registran por trabajador.
+En el ciclo de HU-M01, M02, M07 y M08 los dos participantes completaron las cuatro tareas. Entre los recorridos se ajustó el acceso al historial y la aclaración del estado documental del NDT. En S1 se necesitó ayuda en dos tareas y en S2 en una. Al tratarse de personas y dispositivos distintos, esta diferencia no permite atribuir toda la mejora a los ajustes; queda pendiente aclarar que las horas se registran por trabajador.
 
 \end{document}
