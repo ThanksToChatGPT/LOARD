@@ -83,8 +83,14 @@ Para el desarrollo de los prototipos, se plantearon componentes que se repetirí
 Este inventario muestra cada componente con una captura tomada del prototipo en funcionamiento. El código se encuentra en \codigo{components} y se recomienda ver la página de muestra del prototipo para visualizar estos componentes
 en la ruta \app{/muestra} del prototipo publicado.
 
-La sección~\ref{sec:react} explica cómo se organizan en React + TypeScript (carpetas, jerarquía y props) y la sección~\ref{sec:historias} muestra qué componentes usa cada historia de usuario.
+La sección~\ref{sec:react} explica cómo se organizan en React + TypeScript (carpetas, jerarquía y props).
 
+
+\subsection*{Qué significa tokenizar un color}
+
+Tokenizar un color significa asignarle un nombre según su función y reutilizarlo. En LOARD, \texttt{--primary} vale \texttt{\#0B3C5D} en el tema claro y \texttt{\#8CCFF0} en el oscuro. Un botón usa \texttt{bg-primary}, que Tailwind relaciona con \texttt{var(--primary)}, en lugar de repetir el código del color.
+
+Los valores viven en \texttt{src/styles/tokens.css}. Si cambia el color principal, se modifica el token y el cambio llega a los componentes que lo utilizan. El tema puede cambiar el valor sin cambiar su función. Estos tokens de diseño son distintos de los tokens de autenticación. Después de un ajuste se vuelve a comprobar el contraste del texto, los bordes y los estados.
 
 \subsection*{Reglas comunes a todos los componentes}
 
