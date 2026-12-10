@@ -14,6 +14,15 @@ Este documento describe el producto y el prototipo de alta fidelidad (`Hito 2/Mo
 
 ## 2. Colors & Semantic Tokens
 
+### Qué significa tokenizar un color
+
+Tokenizar un color consiste en asignarle un nombre según su función y reutilizar ese nombre en los componentes. En LOARD, `--primary` representa el color de las acciones principales. Su valor es `#0B3C5D` en el tema claro y `#8CCFF0` en el oscuro. Un botón usa `bg-primary` en lugar de repetir el código hexadecimal.
+
+Los valores se definen en `src/styles/tokens.css`. `tailwind.config.ts` relaciona cada nombre con su variable CSS, por ejemplo `primary: var(--primary)`. Así, un cambio del valor se refleja en los componentes que utilizan ese token. El mismo esquema se conserva en `frontend/` para la aplicación conectada a la API.
+
+El token expresa la función del color; el tema determina su valor. Este uso no tiene relación con los tokens de autenticación. Después de cambiarlo se debe revisar el contraste con el texto y los demás estados: centralizar el color facilita el mantenimiento, pero no garantiza por sí solo la accesibilidad.
+
+
 - **Primary:** Azul petróleo profundo para encabezados y botones de confirmación primaria.
 - **Nav:** Fondo propio del menú lateral, oscuro en ambos temas (`nav-surface`, `on-nav`, `on-nav-muted`, `nav-active`, `nav-indicator`).
 - **Neutros:** Superficies, textos y bordes con tinte azul.
