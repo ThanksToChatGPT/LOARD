@@ -1,0 +1,151 @@
+% Rol 5. SAM, gobernanza y Balanced Scorecard, reescritos para la entrega final.
+% Usan roles, no nombres, y solo lo que el MVP 1 tiene.
+
+\subsection{Modelo de alineación estratégica (SAM)}
+\label{sec:sam}
+
+El SAM revisa que cuatro cosas vayan en la misma dirección: lo que la empresa quiere lograr, lo que le pide a la tecnología, cómo trabaja su gente y con qué equipos cuenta~\cite{chan-reich-2007}. Si una se mueve sola, las otras se quedan atrás. Por ejemplo, Loard quiere entregarle el dossier a Chevron en 10 días. Eso le pide al sistema un checklist del dossier, le pide al residente subir los soportes durante la obra y no al final, y le pide a la nube guardar esos archivos. La Figura~\ref{fig:sam_model} muestra las cuatro partes con lo que confirmó la empresa y lo que construimos.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    box/.style={
+        rectangle,
+        rounded corners=3pt,
+        draw=black!55,
+        line width=0.6pt,
+        text width=6.6cm,
+        minimum height=4.6cm,
+        text=black,
+        inner sep=8pt,
+        font=\sffamily
+    },
+    redArrow/.style={
+        {Stealth[length=2.3mm,width=1.6mm]}-{Stealth[length=2.3mm,width=1.6mm]},
+        color=docAccent,
+        line width=0.9pt,
+        shorten <=5pt,
+        shorten >=5pt
+    }
+]
+
+\node[box, fill=docFill] (bs) at (0, 6.4) {
+    {\centering\color{primary}\textbf{\large Estrategia del negocio}\par}
+    \vspace{3pt}\hrule height 0.5pt\vspace{6pt}
+    {\footnotesize\raggedright
+    $\bullet$ Montaje y mantenimiento para hidrocarburos. Chevron deja cerca del 80\,\% de la facturación.\par\vspace{3pt}
+    $\bullet$ Cumplirle al cliente: dossier en 10 días o menos desde el acta de facturación.\par\vspace{3pt}
+    $\bullet$ Nadie con cursos o aptitud médica vencidos en obra.\par\vspace{3pt}
+    $\bullet$ Tarifas fijas por contrato: lo que más pesa es el tiempo de la gente.\par}
+};
+
+\node[box, fill=docFill] (its) at (8.6, 6.4) {
+    {\centering\color{primary}\textbf{\large Estrategia de TI}\par}
+    \vspace{3pt}\hrule height 0.5pt\vspace{6pt}
+    {\footnotesize\raggedright
+    $\bullet$ Un sistema web propio para cortes, SST, dossier y tablero.\par\vspace{3pt}
+    $\bullet$ Programas libres (Django, React, PostgreSQL) en la nube, en Railway.\par\vspace{3pt}
+    $\bullet$ Una sola versión vigente de cada documento y una bitácora que no se borra.\par\vspace{3pt}
+    $\bullet$ El servidor rechaza el corte con alguien vencido, sin excepciones.\par}
+};
+
+\node[box, fill=docFill] (bo) at (0, 0) {
+    {\centering\color{primary}\textbf{\large Operación del negocio}\par}
+    \vspace{3pt}\hrule height 0.5pt\vspace{6pt}
+    {\footnotesize\raggedright
+    $\bullet$ Sede en Bogotá y frentes en cinco instalaciones del país.\par\vspace{3pt}
+    $\bullet$ El residente de obra registra el corte cada semana o cada mes.\par\vspace{3pt}
+    $\bullet$ El director de proyectos visa el corte o lo devuelve.\par\vspace{3pt}
+    $\bullet$ El residente arma el dossier con los soportes de su obra.\par\vspace{3pt}
+    $\bullet$ Los coordinadores de gestión llevan el SIG y SST y validan el dossier.\par}
+};
+
+\node[box, fill=docFill] (ito) at (8.6, 0) {
+    {\centering\color{primary}\textbf{\large Operación de TI}\par}
+    \vspace{3pt}\hrule height 0.5pt\vspace{6pt}
+    {\footnotesize\raggedright
+    $\bullet$ Computadores con Windows en la oficina y celular Android en obra.\par\vspace{3pt}
+    $\bullet$ Puede haber hasta 6 horas sin señal en un frente.\par\vspace{3pt}
+    $\bullet$ Hay que pasar al sistema 3 años de documentos de Dropbox, unos 23.000 archivos.\par\vspace{3pt}
+    $\bullet$ Unas 8 horas de soporte al mes para errores, versiones y respaldos.\par}
+};
+
+\draw[redArrow] (bs) -- (its);
+\draw[redArrow] (bs) -- (bo);
+\draw[redArrow] (its) -- (ito);
+\draw[redArrow] (bo) -- (ito);
+
+\end{tikzpicture}
+\caption{Modelo de alineación estratégica (SAM) de Loard.}
+\label{fig:sam_model}
+\end{figure}
+
+\paragraph{Cómo se conectan.}
+Las flechas de la figura dicen que cambiar una caja obliga a revisar las vecinas. Así quedaron alineadas en el MVP:
+
+\begin{itemize}
+  \item \textbf{Negocio y TI.} Las dos metas del negocio son las dos cosas que el sistema hace mejor: el dossier con su plazo de 10 días y el bloqueo de SST. Lo que no ayuda a esas metas, como inventario o compras, quedó para después.
+  \item \textbf{TI y su operación.} Como en un frente puede no haber señal por horas, el residente registra el corte en el computador cuando tiene conexión. La captura sin señal desde el celular queda para una versión posterior.
+  \item \textbf{Negocio y operación.} El corte, el visado y el dossier siguen en manos de las mismas personas que hoy. El sistema cambia la herramienta, no los responsables.
+\end{itemize}
+
+Los indicadores del Balanced Scorecard (sección~\ref{sec:bsc}) dicen si la alineación funciona. Digitalizar no garantiza por sí solo que Chevron pague a tiempo.
+
+\subsection{Gobernanza}
+\label{sec:gobernanza}
+
+La gobernanza dice quién decide qué y quién responde por cada cosa. Por ejemplo, el residente registra el corte, pero quien lo aprueba es el director de proyectos. Como propone COBIT, separamos a quien decide sobre el sistema (la gerencia) de quienes lo usan en el día a día~\cite{cobit}.
+
+Usamos una matriz RACI. En cada tarea, R es quien la hace, A es quien la aprueba y responde por ella (solo hay uno), C es a quien se le consulta antes e I es a quien se le informa después. La Tabla~\ref{tab:gobernanza-raci} cubre las tareas del MVP.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{2pt}
+\caption{Quién hace, aprueba, opina y se entera de cada tarea.}\label{tab:gobernanza-raci}
+\begin{tabular}{@{}L{4.7cm}*{6}{>{\centering\arraybackslash}p{1.72cm}}@{}}
+\toprule\rowcolor{docHead}\textbf{Tarea} & \footnotesize\textbf{Gerencia} & \footnotesize\textbf{Director de proyectos} & \footnotesize\textbf{Coordina\-dores de gestión} & \footnotesize\textbf{Residente de obra} & \footnotesize\textbf{Auxiliar adminis\-trativa} & \footnotesize\textbf{Soporte del sistema}\\\midrule
+Aprobar el alcance, el presupuesto y los cambios al sistema & A & C & C & I & I & R\\
+Registrar el corte con su personal y sus soportes & I & A & & R & & \\
+Visar el corte o devolverlo con una observación & I & R/A & & I & & \\
+Registrar cursos y aptitud médica y seguir el semáforo & & I & R/A & I & C & \\
+Publicar los documentos vigentes del SIG & I & I & R/A & I & & \\
+Armar el dossier: reunir y subir los soportes de las seis carpetas & I & I & C & R/A & & \\
+Registrar los ensayos NDT y validar cada soporte del dossier & & & R/A & C & & \\
+Registrar la fecha del acta y exportar el dossier final & I & I & R/A & I & & \\
+Revisar el tablero y actuar si una obra se atrasa & A & R & I & C & & \\
+Mantener el sistema: errores, versiones y respaldos & A & & & & & R\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La auxiliar administrativa no tiene un rol propio en el sistema: guarda los soportes del personal y se los pasa a los coordinadores para que los registren. El soporte es el equipo que mantiene el sistema, con las 8 horas al mes del business case. Chevron, los laboratorios y los operarios tampoco tienen cuenta. Chevron recibe el dossier exportado, los laboratorios mandan los informes de ensayo en PDF y el residente registra el trabajo de los operarios.
+
+Dos reglas valen para todos. Cada cambio al sistema queda anotado con quién lo pidió y qué decidió la gerencia. Y nadie, ni siquiera la gerencia, puede aprobar una excepción al bloqueo de SST.
+
+\subsection{Balanced Scorecard: indicadores KPI y KRI}
+\label{sec:bsc}
+
+El Balanced Scorecard mira la empresa desde cuatro lados para no fijarse solo en la plata: las finanzas, el cliente, los procesos internos y el aprendizaje de la gente. En cada lado ponemos dos tipos de indicador. Un KPI mide si vamos bien, como los días que tarda el dossier. Un KRI avisa de un riesgo que hay que mantener en cero o muy bajo, como un trabajador con un curso vencido dentro de un corte.
+
+Los dos indicadores principales son las metas del problema (sección~\ref{sec:problema}) y del business case: el dossier en 10 días o menos y cero trabajadores con SST vencido en un corte. La Tabla~\ref{tab:resumen_kpi_kri} los muestra junto con los demás.
+
+{\small
+\begin{longtable}{@{}L{2.1cm}L{3.7cm}L{1.0cm}L{2.6cm}L{5.9cm}@{}}
+\caption{Indicadores del Balanced Scorecard, con su meta y cómo se mide.}\label{tab:resumen_kpi_kri}\\
+\toprule\rowcolor{docHead}\textbf{Lado} & \textbf{Indicador} & \textbf{Tipo} & \textbf{Meta} & \textbf{Cómo se mide}\\\midrule\endfirsthead
+\toprule\rowcolor{docHead}\textbf{Lado} & \textbf{Indicador} & \textbf{Tipo} & \textbf{Meta} & \textbf{Cómo se mide}\\\midrule\endhead
+\midrule\multicolumn{5}{r@{}}{\footnotesize Continúa en la página siguiente}\\\endfoot
+\bottomrule\endlastfoot
+Finanzas & Horas de trabajo que el sistema le ahorra a Loard cada mes. & KPI & 29 horas o más al mes (supuesto del business case). & Se compara cuántas horas dedican hoy y con el sistema los coordinadores, los residentes y el director a buscar soportes, revisar el Excel de SST y perseguir cortes. Lo mide la gerencia en el piloto.\\
+Finanzas & Obras atrasadas: el avance físico va por debajo del tiempo del contrato que ya pasó. & KRI & Ninguna al cierre del mes (supuesto del equipo). & El tablero compara el avance de los cortes visados con el tiempo transcurrido del contrato y marca la obra atrasada. Lo revisa el director.\\
+\rowcolor{docHigh}Cliente & Días entre la aceptación del acta de facturación y la exportación final del dossier. & KPI & 10 días o menos. & Los coordinadores registran en el sistema la fecha del acta y la exportación final queda con su fecha en la bitácora. Tomamos la exportación como el día de entrega, porque el envío a Chevron se hace por fuera del sistema.\\
+Cliente & Dossiers a 5 días del plazo con carpetas sin validar. & KRI & Cero. & El sistema avisa cuando faltan 5 días y muestra el avance de cada una de las seis carpetas. Lo ven los coordinadores y la gerencia, que se lo informan al residente.\\
+\rowcolor{docHigh}Procesos internos & Trabajadores con cursos o aptitud médica vencidos dentro de un corte. & KRI & Cero. & El servidor rechaza el corte si trae a alguien vencido. Cada mes se cruzan los cortes guardados con las fechas de SST; si aparece uno, es una falla del sistema.\\
+Procesos internos & Cortes registrados sobre los cortes esperados (uno por semana en proyectos y uno por mes en contratos marco). & KPI & 90\,\% o más. & Se cuentan los cortes de cada obra en el sistema por semana o por mes. Lo revisa el director.\\
+Aprendizaje & Residentes que registran un corte sin ayuda en su primer mes de uso. & KPI & 90\,\% o más. & Una tarea observada, como la de las pruebas del Hito 2, con la encuesta SUS (meta de 70 puntos).\\
+Aprendizaje & Cortes devueltos por el director sobre el total de cortes. & KRI & Menos del 10\,\% (supuesto del equipo). & El sistema guarda el estado de cada corte y la bitácora registra cada devolución con su observación. Si sube, hay que capacitar a los residentes.\\
+\end{longtable}
+}
+
+Las filas resaltadas son los dos indicadores principales. Los cuatro lados se encadenan: si los residentes aprenden a registrar el corte, los cortes llegan a tiempo y nadie vencido entra a la obra; con los soportes al día, el dossier sale en 10 días, y la gente de Loard gana horas para otras tareas.
+
+Todos los indicadores se consolidan una vez al mes. Las metas son propuestas, no resultados. Loard todavía no ha medido cuántos días tarda hoy un dossier ni cuántas horas gasta su gente en cada tarea, así que esa línea base es lo primero que hay que medir en el piloto.

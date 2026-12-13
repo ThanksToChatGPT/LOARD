@@ -55,7 +55,7 @@ Lo respaldan:
 
 | Enlace | Qué muestra |
 | --- | --- |
-| [Hito 1 corregido](../Hito%201/Documento%20Hito%201/Hito%201%20corregido.pdf) | El Hito 1 corregido, de 91 a 24 páginas, con el problema, el OST y los procesos. |
+| [Hito 1 corregido](../Hito%201/Documento%20Hito%201/Hito%201%20corregido.pdf) | El Hito 1 corregido, de 91 a 26 páginas, con el problema, el OST, los procesos y la estrategia (SAM, gobernanza y Balanced Scorecard). |
 | [Diagramas BPMN](../Hito%201/Documento%20Hito%201/figuras) | Los 5 BPMN: As-Is de corte y dossier, y To-Be de corte, SST y dossier. |
 | [Requerimientos del MVP](../Hito%201/Requerimientos%20del%20MVP/Requerimientos%20del%20MVP.pdf) | Los 23 requerimientos funcionales que quedaron, con MoSCoW, INVEST y no funcionales en lenguaje sencillo. |
 | [Historias de usuario](../Hito%201/Historias%20de%20usuario/Historias%20de%20usuario.pdf) | Las 12 historias del MVP con sus criterios de aceptación. |
@@ -89,7 +89,7 @@ Lo respaldan:
 | --- | --- |
 | [Reporte de validación RITE](../Hito%202/Modulo-III-QC/Reporte%20de%20validacion%20RITE/Reporte%20de%20validacion%20RITE.pdf) | Las pruebas con usuarios del prototipo y el plan de 5 pruebas más. |
 | [Auditoría de accesibilidad](../Hito%202/Modulo-III-QC/Auditoria%20de%20accesibilidad) | La auditoría WCAG 2.1 AA del prototipo: contraste, tamaño de letra y teclado. |
-| [Hito 1 corregido](../Hito%201/Documento%20Hito%201/Hito%201%20corregido.pdf) | El SAM, la gobernanza y el Balanced Scorecard de donde salen el KPI y el KRI. |
+| [Hito 1 corregido](../Hito%201/Documento%20Hito%201/Hito%201%20corregido.pdf) | El SAM, la gobernanza y el Balanced Scorecard (secciones 1.4 a 1.6), de donde salen el KPI del dossier y el KRI de SST, cada uno con su meta y cómo se mide. |
 | [Prototipo del Hito 2](https://thankstochatgpt.github.io/LOARD/) | El prototipo publicado que se probó con usuarios. |
 
 ## 4. Reflexión del equipo
