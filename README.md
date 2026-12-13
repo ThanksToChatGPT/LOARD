@@ -1,6 +1,6 @@
 # LOARD - Sistema de información para Loard Construcciones S.A.S.
 
-Loard es una empresa de obras para la industria petrolera. Este sistema le ayuda en tres trabajos que hoy se hacen a mano: el residente registra el corte de obra y el director lo visa, Calidad arma el dossier para cobrar la obra, y SST controla que nadie entre a la obra con cursos vencidos o sin aptitud médica.
+Loard es una empresa de obras para la industria petrolera. Este sistema le ayuda en tres trabajos que hoy se hacen a mano: el residente registra el corte de obra y el director lo visa, los residentes arman el dossier para cobrar la obra, y SST controla que nadie entre a la obra con cursos vencidos o sin aptitud médica.
 
 Está hecho con Django, PostgreSQL, React y Tailwind, y se levanta con Docker.
 

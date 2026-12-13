@@ -4,7 +4,7 @@
 
 Este es el manual del sistema Loard en markdown, para leerlo y mantenerlo junto al código. Tiene lo mismo que el PDF [2. Manual de mantenimiento y operación](../Entrega%20final/2.%20Manual%20de%20mantenimiento%20y%20operaci%C3%B3n.pdf) de la entrega final, y en la sección 6 agrega los comandos completos. Si cambia el sistema, se actualiza primero este archivo.
 
-Loard es una empresa de obras para la industria petrolera, y su cliente principal es Chevron. El MVP 1 resuelve tres trabajos que hoy se hacen a mano. El residente registra el corte de obra (el reporte de lo que la cuadrilla hizo en un periodo) y el director lo visa, o sea, lo aprueba. Calidad arma el dossier, la carpeta de documentos que prueba que la obra se hizo bien y sin la cual no se cobra. Y SST (seguridad y salud en el trabajo) controla que nadie entre a la obra con un curso vencido o sin aptitud médica.
+Loard es una empresa de obras para la industria petrolera, y su cliente principal es Chevron. El MVP 1 resuelve tres trabajos que hoy se hacen a mano. El residente registra el corte de obra (el reporte de lo que la cuadrilla hizo en un periodo) y el director lo visa, o sea, lo aprueba. Los residentes arman el dossier, la carpeta de documentos que prueba que la obra se hizo bien y sin la cual no se cobra. Y SST (seguridad y salud en el trabajo) controla que nadie entre a la obra con un curso vencido o sin aptitud médica.
 
 ## Contenido
 

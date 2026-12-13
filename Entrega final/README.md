@@ -14,7 +14,7 @@ Entrega final de Loard: cómo el proyecto pasó del diseño de los hitos 1 y 2 a
 
 ## El sistema (MVP 1)
 
-Loard ayuda en tres trabajos que antes se hacían a mano: el residente registra el corte de obra y el director lo visa, Calidad arma el dossier para cobrar la obra, y SST controla que nadie entre a la obra con cursos vencidos o sin aptitud médica. Un "corte" es el avance de obra que se cobra; el "dossier" es la carpeta de soportes que exige el cliente; "SST" es seguridad y salud en el trabajo.
+Loard ayuda en tres trabajos que antes se hacían a mano: el residente registra el corte de obra y el director lo visa, los residentes arman el dossier para cobrar la obra, y SST controla que nadie entre a la obra con cursos vencidos o sin aptitud médica. Un "corte" es el avance de obra que se cobra; el "dossier" es la carpeta de soportes que exige el cliente; "SST" es seguridad y salud en el trabajo.
 
 Está hecho con Django y PostgreSQL en el servidor, React y Tailwind en las pantallas, y se levanta con Docker. Está publicado en Railway.
 
