@@ -1,4 +1,4 @@
-// Especificación de los diagramas del rol 3. cx(col) = 110 + 165 * col.
+// Especificación de los diagramas BPMN. cx(col) = 110 + 165 * col.
 
 export const asIsCorte = {
   id: 'AsIsCorte', poolName: 'Loard Construcciones', cols: 5.4,

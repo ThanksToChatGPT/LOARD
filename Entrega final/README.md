@@ -10,7 +10,7 @@ Entrega final de Loard: cómo el proyecto pasó del diseño de los hitos 1 y 2 a
 2. [Manual de mantenimiento y operación](2.%20Manual%20de%20mantenimiento%20y%20operaci%C3%B3n.pdf): por qué se eligió cada herramienta, el plan ante cambios de ley, la deuda técnica, la seguridad, el crecimiento y la guía para que otro ingeniero siga el proyecto.
 3. [Business case](3.%20Business%20case.pdf): cuánto cuesta, cuánto se ahorra en horas de trabajo, el ROI y por qué vale la pena construir el sistema.
 4. [Reflexión del equipo](4.%20Reflexi%C3%B3n%20del%20equipo.pdf): el ensayo del equipo, con un párrafo de cada integrante.
-5. [Presentación](Presentacion/Presentaci%C3%B3n.pptx): la presentación final con las diapositivas de todos los roles.
+5. [Presentación](Presentacion/Presentaci%C3%B3n.pptx): la presentación final con las diapositivas de todo el equipo.
 
 ## El sistema (MVP 1)
 
@@ -104,7 +104,7 @@ Lo respalda:
 
 ## Presentación
 
-[Presentación (PowerPoint)](Presentacion/Presentaci%C3%B3n.pptx). Es una sola presentación con las diapositivas de todos los roles: el problema, el BPMN antes y después, las pantallas del sistema, el mantenimiento, el business case y el ROI. Las pantallas que usa salen de [capturas/](capturas).
+[Presentación (PowerPoint)](Presentacion/Presentaci%C3%B3n.pptx). Es una sola presentación con las diapositivas de todo el equipo: el problema, el BPMN antes y después, las pantallas del sistema, el mantenimiento, el business case y el ROI. Las pantallas que usa salen de [capturas/](capturas).
 
 ## Dónde se cumple cada criterio de la rúbrica
 

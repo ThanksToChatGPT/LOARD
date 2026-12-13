@@ -233,7 +233,7 @@ class CutWorkflowTests(APITestCase):
         with self.assertRaises(ValueError):
             revision.save()
 
-    def test_role1_director_returns_then_visas_and_audit_is_append_only(self):
+    def test_flujo_director_returns_then_visas_and_audit_is_append_only(self):
         cut = self.create_cut()
         pk = cut["id"]
         self.assertEqual(self.client.post(f"/api/cuts/{pk}/approve/", {"version": 1}).status_code, 403)
@@ -257,7 +257,7 @@ class CutWorkflowTests(APITestCase):
         with self.assertRaises(ValueError):
             AuditEvent.objects.all().update(action="edited")
 
-    def test_role1_upload_download_and_withdrawal(self):
+    def test_flujo_upload_download_and_withdrawal(self):
         cut = self.create_cut()
         url = f"/api/cuts/{cut['id']}/supports/"
         with TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
@@ -275,7 +275,7 @@ class CutWorkflowTests(APITestCase):
             self.assertEqual(self.client.delete(item_url).status_code, 204)
             self.assertEqual(self.client.get(item_url).status_code, 404)
 
-    def test_role1_dashboard_counts_visados_only(self):
+    def test_flujo_dashboard_counts_visados_only(self):
         today = timezone.localdate()
         self.project.contract_start = today - timedelta(days=9)
         self.project.contract_end = today + timedelta(days=10)
@@ -294,7 +294,7 @@ class CutWorkflowTests(APITestCase):
         self.assertEqual(dashboard.data["physical_progress"], 20)
         self.assertTrue(dashboard.data["behind_schedule"])
 
-    def test_role1_hito2_spanish_routes_and_upload_idempotency(self):
+    def test_flujo_hito2_spanish_routes_and_upload_idempotency(self):
         body = {
             "frente": self.front.pk, "periodo_inicio": self.payload["period_start"],
             "periodo_fin": self.payload["period_end"], "observaciones": "Texto de prueba",

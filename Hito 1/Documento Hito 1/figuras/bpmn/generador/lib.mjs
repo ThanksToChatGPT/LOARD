@@ -115,7 +115,7 @@ export function build(spec) {
   const procId = `Process_${P}`;
   const out = [];
   out.push(`<?xml version="1.0" encoding="UTF-8"?>`);
-  out.push(`<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Defs_${P}" targetNamespace="http://loard.co/bpmn" exporter="Loard (rol 3)" exporterVersion="1.0">`);
+  out.push(`<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="Defs_${P}" targetNamespace="http://loard.co/bpmn" exporter="Loard" exporterVersion="1.0">`);
   const errs = [...new Set(spec.nodes.filter((n) => n.error).map((n) => n.error))];
   errs.forEach((e, i) => out.push(`  <bpmn:error id="Error_${i + 1}" name="${esc(e)}" errorCode="E${i + 1}" />`));
   const msgDefs = [...new Set(spec.nodes.filter((n) => n.event === 'message').map((n) => n.name))];
