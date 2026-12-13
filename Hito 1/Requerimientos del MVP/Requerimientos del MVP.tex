@@ -44,7 +44,7 @@ Este documento deja los requerimientos alineados con esas 12 historias:
   \item Las historias se clasifican con MoSCoW: las 12 son Must y las demás se describen en una o dos líneas.
   \item Se revisa INVEST historia por historia.
   \item Los RNF se escriben en lenguaje sencillo, con su estado real.
-  \item Al final van las filas para el documento de correcciones del Hito 1.
+  \item Al final, una tabla resume qué cambió frente al Hito 1.
 \end{itemize}
 
 Los códigos RF y RNF son los mismos del Hito 1, para que se pueda seguir cada cambio. El estado de cada requerimiento se comprobó en el sistema conectado a la API, con las cuentas de los cinco perfiles.
@@ -229,9 +229,8 @@ Los 30 RNF del Hito 1 se reescriben en frases que cualquier persona de la obra e
 \bottomrule
 \endfoot
 RNF-07 & Si se va la señal mientras se llena un corte o un ensayo, no se pierde lo escrito. Meta: hasta 6 horas sin señal. & Parcial. Queda un borrador en el navegador y la persona lo envía cuando vuelve la señal. El envío automático va en la versión 2. \\
-RNF-15 & Nadie ve diagnósticos médicos. Solo se guarda si la persona está habilitada y hasta cuándo. El residente ve si un trabajador puede ir a la obra y por qué no, nada más. & Cumple. \\
 RNF-13 & Cada persona entra con su correo y su contraseña. Las contraseñas no están en el código y el servidor no las guarda tal cual, sino protegidas. & Cumple. El doble factor para Gerencia queda pendiente. \\
-RNF-15 & Cada perfil ve solo lo suyo. Si alguien intenta abrir otro módulo, el sistema no lo deja. & Cumple, en la pantalla y en el servidor. \\
+RNF-15 & Cada perfil ve solo lo suyo. Si alguien intenta abrir otro módulo, el sistema no lo deja. Nadie ve diagnósticos médicos: solo se guarda si la persona está habilitada y hasta cuándo. El residente ve si un trabajador puede ir a la obra y por qué no, nada más. & Cumple, en la pantalla y en el servidor. \\
 RNF-17 & La sesión no queda abierta para siempre. & Parcial. Termina al cerrar la pestaña y a las 8 horas. El cierre a los 30 minutos sin uso está pendiente. \\
 RNF-16 & Cada cambio de estado queda anotado con quién, cuándo y por qué, y esa nota no se puede borrar ni cambiar. & Cumple. No se guarda la IP. \\
 RNF-12 & Cuando algo falla, el mensaje dice qué pasó y qué hacer. Por ejemplo, qué trabajador está bloqueado y por qué. & Cumple. \\
@@ -239,7 +238,7 @@ RNF-10 & Todo está en español y con las palabras de la obra: corte, visado, do
 RNF-22 & Se usa en Chrome o Edge desde el computador de la obra, y también desde el celular. & Cumple. La interfaz se adapta a pantallas pequeñas. \\
 RNF-24 & El dossier solo recibe PDF de hasta 15 MB y se descarga como un ZIP con las seis carpetas. & Cumple. En el Hito 1 era un solo PDF unido. \\
 RNF-02 & Guardar un corte tarda menos de 2 segundos con buena conexión. & Pendiente de medir en el piloto. \\
-RNF-06 & Hay copia de seguridad todos los días y la información se recupera en menos de 4 horas si algo falla. & Pendiente. Se define en el capítulo 2 (mantenimiento). \\
+RNF-06 & Hay copia de seguridad todos los días y la información se recupera en menos de 4 horas si algo falla. & Pendiente. Se define en el Manual de mantenimiento y operación. \\
 RNF-21 & Los registros de SST se guardan por lo menos 20 años, como pide el Decreto 1072. & Pendiente. Hoy nada se borra, pero falta la política escrita. \\
 RNF-18 & Los datos personales se usan solo para lo necesario, como pide la Ley 1581. & Parcial. Acceso por rol y sin datos clínicos; falta el aviso de privacidad. \\
 RNF-11 & Las pantallas se leen bien: buen contraste y texto que se puede agrandar. & Parcial. Se revisó con heurísticas en el Hito 2; falta una revisión WCAG completa. \\
@@ -247,9 +246,9 @@ RNF-30 & Solo se usa software libre o con licencia: Django, React y PostgreSQL. 
 \end{longtable}
 }
 
-\section{Filas para el documento de correcciones del Hito 1}
+\section{Qué cambió frente al Hito 1}
 
-Estas filas se agregan a la tabla de correcciones del Hito 1. Si esa tabla tiene la columna «qué dijo el profesor», se llena con el comentario recibido en la sustentación.
+Esta tabla resume qué cambió en los requerimientos frente al Hito 1. Las correcciones completas de los dos hitos están en la parte 1 de la entrega final, el Consolidado de Ingeniería recapitulativo.
 
 {\small
 \begin{longtable}{C{2.4cm} C{4.3cm} C{5.2cm} C{3.4cm}}
@@ -267,7 +266,7 @@ Visado del corte & El visado (HU-04) no tenía requerimiento propio. & RF-50: vi
 MoSCoW & 22 Must, 14 Should y 1 Could, todos dentro del alcance. & 12 Must. Las demás historias van como Should, Could o Won't en una o dos líneas. & Requerimientos del MVP, sección 2. \\
 INVEST & Un párrafo general para las 37 historias. & Tabla historia por historia, con dependencias y forma de prueba. & Requerimientos del MVP, sección 3. \\
 Requerimientos no funcionales & 30 RNF técnicos con métricas de prueba. & Los RNF que aplican al MVP, en 16 frases sencillas y con su estado real. & Requerimientos del MVP, sección 4. \\
-Trazabilidad & Necesidad, RF e historia. & Requerimiento, pantalla, endpoint de la API y tabla de la base de datos. & Entrega final, capítulo 1. \\
+Trazabilidad & Necesidad, RF e historia. & Requerimiento, pantalla, endpoint de la API y tabla de la base de datos. & Entrega final, parte 1. \\
 \end{longtable}
 }
 
