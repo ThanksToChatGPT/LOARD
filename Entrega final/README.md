@@ -81,7 +81,7 @@ Lo respaldan:
 
 ## 3. Business case
 
-[Business case (PDF)](3.%20Business%20case.pdf). Trae el CAPEX, el OPEX mensual en Railway, el ROI y el tiempo de recuperación, la mejora del KPI (dossier en 10 días o menos y cero trabajadores con SST vencido), las pruebas con usuarios, qué cambió del prototipo al MVP, y por qué vale la pena construir el sistema. Los beneficios se cuentan en horas de trabajo ahorradas.
+[Business case (PDF)](3.%20Business%20case.pdf). Trae el CAPEX, el OPEX mensual en Railway, el ROI y el tiempo de recuperación, la mejora del KPI (dossier en 10 días o menos y cero trabajadores con SST vencido), las pruebas con usuarios y el plan de pruebas a futuro, qué cambió del prototipo al MVP, y por qué vale la pena construir el sistema. Los beneficios se cuentan en horas de trabajo ahorradas.
 
 Lo respaldan:
 
