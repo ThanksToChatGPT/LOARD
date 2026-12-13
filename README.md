@@ -42,7 +42,7 @@ npm test
 npm run build
 ```
 
-La [colección de Postman](docs/postman/LOARD-Rol-1.postman_collection.json) recorre la API con los 5 perfiles.
+La [colección de Postman](docs/postman/LOARD%20API.postman_collection.json) recorre la API con los 5 perfiles.
 
 ## Documentación
 
@@ -51,7 +51,6 @@ La [colección de Postman](docs/postman/LOARD-Rol-1.postman_collection.json) rec
 | [Manual de mantenimiento y operación](docs/Manual%20de%20mantenimiento%20y%20operaci%C3%B3n.md) | Por qué se eligió cada herramienta, qué hacer si hay un cambio, deuda técnica, seguridad y respaldos, crecimiento, y la guía completa para levantar, probar y publicar el sistema en Railway. |
 | [Entrega final](Entrega%20final/README.md) | Los PDF de la entrega final y dónde se cumple cada criterio. |
 | [Modelo de datos y API](Hito%202/Modulo-IV-Persistencia/Modelo%20de%20datos%20y%20API/Modelo%20de%20datos%20y%20API.pdf) | Las tablas y los endpoints. |
-| [docs/role1-ensayo.md](docs/role1-ensayo.md) | Párrafo del ensayo y diagramas del rol 1. |
 
 ## Mapa del repositorio
 

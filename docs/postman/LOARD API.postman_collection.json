@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "LOARD · API del rol 1",
-    "description": "Recorridos del backend con datos ficticios. Configura demo_password como valor local, ejecuta primero 01 y luego 02 o 03. La carpeta 03 crea y visa un corte de prueba. Usa un PDF de ejemplo en el paso de carga. Sigue la guía docs/role1-integracion.md del repositorio.",
+    "name": "LOARD API",
+    "description": "Recorridos del backend con datos ficticios. Configura demo_password como valor local, ejecuta primero 01 y luego 02 o 03. La carpeta 03 crea y visa un corte de prueba. Usa un PDF de ejemplo en el paso de carga. Sigue el manual docs/Manual de mantenimiento y operación.md del repositorio.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

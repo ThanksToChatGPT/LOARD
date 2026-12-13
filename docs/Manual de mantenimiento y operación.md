@@ -268,7 +268,7 @@ npm run build
 
 El 10 de diciembre de 2026 pasaron las 99 pruebas automáticas del frontend. La compilación también revisa los tipos de TypeScript.
 
-Después se prueba a mano el flujo que cambió. Para eso sirve la [colección de Postman](postman/LOARD-Rol-1.postman_collection.json):
+Después se prueba a mano el flujo que cambió. Para eso sirve la [colección de Postman](postman/LOARD%20API.postman_collection.json):
 
 1. Importarla. Usa la demo de Railway por defecto; para probar en local, se cambia `base_url` a `http://localhost:8080`.
 2. En las variables de la colección, poner `demo_password` como valor local (no el compartido) con la contraseña de los datos de prueba. Los valores compartidos de la contraseña y de los tokens se dejan vacíos.
